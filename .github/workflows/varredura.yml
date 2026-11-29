@@ -27,6 +27,7 @@ env:
   MAVIAPI_KEY: ${{ secrets.MAVIAPI_KEY }}
   CREATORCRAWL_KEY: ${{ secrets.CREATORCRAWL_KEY }}
   HERASCRAPE_KEY: ${{ secrets.HERASCRAPE_KEY }}
+  JOJ_KEY: ${{ secrets.JOJ_KEY }}
 defaults:
   run:
     working-directory: robos
