@@ -1,6 +1,5 @@
 {
   "instagram": [
-    "jfdepressao",
     "alertajf",
     "luismar.tv",
     "jfnoticias.com.br",
@@ -55,7 +54,6 @@
   "servicos": {
     "perfis": [
       "transitojuizdefora",
-      "jfdepressao",
       "noticiasjf1",
       "luismar.tv",
       "jfdepressao02",
@@ -152,5 +150,8 @@
       "JFNews",
       "https://t.me/s/JFNews"
     ]
-  ]
+  ],
+  "perfis_inativos": {
+    "jfdepressao": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou"
+  }
 }
