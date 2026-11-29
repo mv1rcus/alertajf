@@ -652,7 +652,7 @@ def _ler_embed(nome, chave):
                 time.sleep(random.uniform(1, 2))
             except Exception as e:
                 print("embed video falhou:", cod, type(e).__name__)
-        out.append(dict(shortcode=cod, legenda=legenda, quando=quando.isoformat(), video=video, midia=midia))
+        out.append(dict(shortcode=cod, legenda=legenda, quando=quando.isoformat(), video=video, midia=midia, capa=n.get("display_url")))
     return out
 
 
@@ -765,7 +765,7 @@ def _main_posts(cfg):
                     continue
                 img = None
                 if sem_leg:  # foto/capa sem legenda: o Gemini lê o texto da imagem
-                    img = c.ocr_imagem(cfg, it.get("midia_url") if not it["eh_video"] else None)
+                    img = c.ocr_imagem(cfg, it.get("midia_url") if not it["eh_video"] else n.get("capa"))  # reel sem legenda: lê o texto da capa
                     if not img:
                         continue
                 a = c.analisar(it, imagem=img)
