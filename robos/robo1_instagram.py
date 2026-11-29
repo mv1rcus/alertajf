@@ -677,7 +677,7 @@ def _main_posts(cfg):
     agora = dt.datetime.now(dt.timezone.utc)
     mes, dia = agora.strftime("%Y-%m"), agora.strftime("%Y-%m-%d")
     uso = _uso()
-    if time.time() - uso.get("ultimo", 0) < intervalo:
+    if time.time() - uso.get("ultimo", 0) < intervalo - 60:  # folga de 60s: o gatilho de 5 em 5 min chega com atraso variável
         c.log_robo("robo1_instagram", True, "Instagram (serviços): aguardando o intervalo mínimo entre varreduras")
         return 0
     # escolhe o serviço com mais cota mensal sobrando (em proporção), que tenha chave, não esteja em pausa e caiba no dia
