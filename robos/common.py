@@ -372,6 +372,8 @@ def precisa_ver_video(a, it):
     if a.get("valido") or not it.get("eh_video") or not it.get("midia_url"):
         return False
     d = ((a.get("motivo") or "") + " " + (a.get("descricao") or "")).lower()
+    if a.get("tipo") in ("nenhum", "", None) and len((it.get("legenda") or "").strip()) < 80 and not any(w in d for w in ("defesa civil", "previs", "aviso", "alerta", "outra cidade")):
+        return True  # legenda curta (só nome de rua/bairro ou vazia): o fato está no vídeo
     return a.get("tipo") in ("nenhum", "", None) and any(w in d for w in ("local", "bairro", "rua", "especific")) and any(w in d for w in ("água", "agua", "alag", "chuva", "enxurrada", "córrego", "corrego", "inund", "boiando"))
 
 
