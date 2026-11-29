@@ -9,6 +9,7 @@ export type EnvironmentData = {
   checkedAt: string;
   river: { status: "ok" | "error"; station: string; code: string; onde: string; source: string; readings: RiverPoint[]; fontes: FonteLeitura[] };
   rain: { status: "ok" | "error"; station: string; code: string; onde: string; source: string; readings: RainPoint[]; fontes: FonteLeitura[] };
+  levy: { station: string; code: string; onde: string; leituraEm: string; cm: number | null; vazao: number | null; tendencia: "subindo" | "descendo" | "estavel" }[];
   outrosRios: { rio: string; station: string; code: string; onde: string; leituraEm: string; cm: number | null; tendencia: "subindo" | "descendo" | "estavel" }[];
   alerts: { status: "ok" | "error"; source: string; updated: string; items: { id: string; event: string; level: string; time: string }[] };
   radar: { status: "ok" | "error"; source: string; frames: { time: string; url: string; bbox: number[] }[] };
@@ -34,6 +35,12 @@ const RIOS_EXTRAS = [
   { code: "58520200", station: "CGH Monte Verde Jusante", rio: "Rio Monte Verde", onde: "zona sul, área rural de JF" },
 ];
 
+/** Rio Paraibuna em Comendador Levy Gasparian (RJ), a jusante das PCHs Monte Serrat e Bonfante. Nível e vazão. */
+const ESTACOES_LEVY = [
+  { code: "58594000", station: "PCH Bonfante Jusante", onde: "Levy Gasparian (RJ), Rio Paraibuna" },
+  { code: "58593800", station: "PCH Monte Serrat Jusante", onde: "Levy Gasparian (RJ), Rio Paraibuna" },
+];
+
 const get = (url: string) => fetch(url, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json,application/xml,text/xml" } }).then(r => { if (!r.ok) throw Error("Fonte indisponível"); return r; });
 const dayBr = (date: Date) => date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 const tag = (xml: string, name: string) => xml.match(new RegExp(`<${name}>([^<]+)</${name}>`))?.[1]?.trim() || "";
@@ -49,6 +56,7 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
     checkedAt: now.toISOString(),
     river: { status: "error", station: vazia.station, code: vazia.code, onde: vazia.onde, source: anaUrl(vazia.code, start, now), readings: [], fontes: [] },
     rain: { status: "error", station: vazia.station, code: vazia.code, onde: vazia.onde, source: anaUrl(vazia.code, start, now), readings: [], fontes: [] },
+    levy: [],
     outrosRios: [],
     alerts: { status: "error", source: "https://painelalertas.cemaden.gov.br/", updated: "", items: [] },
     radar: { status: "error", source: "https://data.inpe.br/dados/radares-meteorologicos/", frames: [] },
@@ -91,6 +99,28 @@ export const getEnvironment = createServerFn({ method: "GET" }).handler(async ()
         const ultima = chuvas[chuvas.length - 1]!;
         data.rain.fontes.push({ station: est.station, code: est.code, onde: est.onde, leituraEm: ultima.time });
         candidatosChuva.push({ ordem, ...est, url, leituras: chuvas });
+      }
+    }),
+    // Paraibuna em Levy Gasparian: última leitura de nível e vazão de cada estação.
+    ...ESTACOES_LEVY.map(async (est) => {
+      try {
+        const xml = await (await get(anaUrl(est.code, start, now))).text();
+        const pts: { time: string; cm: number; vazao: number | null }[] = [];
+        for (const match of xml.matchAll(/<DadosHidrometereologicos(?:\s[^>]*)?>([\s\S]*?)<\/DadosHidrometereologicos>/g)) {
+          const row = match[1] || "";
+          if (tag(row, "CodEstacao") !== est.code) continue;
+          const time = tag(row, "DataHora").replace(" ", "T") + "-03:00";
+          const timeOk = Number.isFinite(Date.parse(time)) && Date.parse(time) <= Date.now() + 60000;
+          const raw = tag(row, "Nivel"); const cm = Number(raw);
+          const rawV = tag(row, "Vazao"); const vz = Number(rawV);
+          if (timeOk && raw && Number.isFinite(cm) && cm > -10000 && cm < 100000) pts.push({ time, cm, vazao: rawV && Number.isFinite(vz) && vz >= 0 && vz < 100000 ? vz : null });
+        }
+        pts.sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+        const ultima = pts.at(-1); const anterior = pts.at(-2);
+        if (!ultima) throw Error("Sem leitura");
+        data.levy.push({ station: est.station, code: est.code, onde: est.onde, leituraEm: ultima.time, cm: ultima.cm, vazao: ultima.vazao, tendencia: !anterior ? "estavel" : ultima.cm > anterior.cm ? "subindo" : ultima.cm < anterior.cm ? "descendo" : "estavel" });
+      } catch {
+        data.levy.push({ station: est.station, code: est.code, onde: est.onde, leituraEm: "", cm: null, vazao: null, tendencia: "estavel" });
       }
     }),
     // Outros rios de JF: última leitura de nível de cada estação extra.
