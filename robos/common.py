@@ -241,8 +241,8 @@ _ULTIMA = [0.0]
 
 
 def _ritmo():
-    """Free tier do Gemini tem poucos pedidos por minuto: espaça as chamadas: 10 s por processo, robo1+robo2 em paralelo somam ~12/min."""
-    falta = 10 - (time.time() - _ULTIMA[0])
+    """Free tier do Gemini tem poucos pedidos por minuto: espaça as chamadas: 5 s por processo (era 10, tempestade: velocidade), robo1+robo2 em paralelo somam ~12/min."""
+    falta = 5 - (time.time() - _ULTIMA[0])
     if falta > 0:
         time.sleep(falta)
     _ULTIMA[0] = time.time()
