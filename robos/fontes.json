@@ -73,7 +73,10 @@
       "jfinforma",
       "plantaojuizdeforaoficial",
       "rcwtv",
-      "alertajf"
+      "alertajf",
+      "jfdepressao",
+      "jfdepressao01",
+      "jfdepressao02"
     ],
     "perfis_por_varredura": 22,
     "intervalo_min": 1,
@@ -188,9 +191,5 @@
       "JF Clipping",
       "https://t.me/s/jfclipping"
     ]
-  ],
-  "perfis_inativos": {
-    "jfdepressao": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou",
-    "jfdepressao02": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou"
-  }
+  ]
 }
