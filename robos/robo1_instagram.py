@@ -769,6 +769,13 @@ def _main_posts(cfg):
                     if not img:
                         continue
                 a = c.analisar(it, imagem=img)
+                if c.precisa_ver_video(a, it):  # vídeo sem local na capa/legenda: a IA assiste o vídeo
+                    v = c.baixar_video(cfg, it.get("midia_url"))
+                    if v:
+                        try:
+                            a = c.analisar(it, imagem=v)
+                        except Exception as e:
+                            print("análise do vídeo falhou:", n.get("shortcode"), str(e)[:100])
                 ok, motivo = c.validar_analise(a)
                 it.update(analise=a, estado="analisado" if ok else "descartado", motivo=motivo or None)
                 if c.fila_inserir(it):
@@ -972,6 +979,13 @@ def main_stories(cfg):
             elif nome in (cfg.get("stories_prioridade_ocr") or []):  # perfil que escreve o local na imagem: lê a imagem mesmo com texto
                 img = c.ocr_imagem(cfg, r.get("imageUrl") or r.get("mediaUrl"))
             a = c.analisar(it, imagem=img)
+            if c.precisa_ver_video(a, it):
+                v = c.baixar_video(cfg, it.get("midia_url"))
+                if v:
+                    try:
+                        a = c.analisar(it, imagem=v)
+                    except Exception as e:
+                        print("análise do vídeo falhou:", r.get("storyId"), str(e)[:100])
             ok, motivo = c.validar_analise(a)
             it.update(analise=a, estado="analisado" if ok else "descartado", motivo=motivo or None)
             if c.fila_inserir(it):

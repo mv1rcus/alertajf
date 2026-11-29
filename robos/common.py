@@ -278,6 +278,9 @@ def analisar(item, imagem=None):
         partes[0]["text"] += ("\n\nIMAGEM ANEXA: leia o texto que aparece dentro dela (manchete, legenda sobreposta, placa) e use como texto do post. "
                              "Só vale se esse texto descrever ocorrência real de AGORA em Juiz de Fora com local identificável; "
                              "foto sem texto útil, print de previsão/alerta ou arte genérica => valido=false.")
+        if imagem[1].startswith("video/"):
+            partes[0]["text"] += ("\n\nVÍDEO ANEXO: assista e ouça. Procure o local em placa, letreiro, legenda sobreposta ou fala do narrador (nome de rua, bairro, ponto conhecido). "
+                                  "Só vale se mostrar ocorrência real e o local for identificável em Juiz de Fora.")
     corpo = {"contents": [{"parts": partes}],
              "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"}}
     if _GEMINI_ESGOTADO[0]:
@@ -344,6 +347,32 @@ def ocr_imagem(cfg, url):
     uso["n"] += 1  # conta antes da chamada: se cair no meio, o gasto já está contado
     estado_gravar("ocr_uso", uso)
     return (b, mime)
+
+
+_VID_RODADA = [0]
+
+
+def baixar_video(cfg, url, max_rodada=4, max_bytes=14_000_000):
+    """Baixa o vídeo (mp4) pro Gemini assistir e ouvir (local falado/escrito no vídeo). (bytes, mime) ou None."""
+    if not url or not GEMINI_KEY or _GEMINI_ESGOTADO[0] or _VID_RODADA[0] >= max_rodada:
+        return None
+    try:
+        b = http("GET", url, {"Referer": "https://www.instagram.com/"}, timeout=40, raw=True)
+    except Exception as e:
+        print("video não baixou:", str(e)[:100])
+        return None
+    if not b or len(b) > max_bytes or b[4:8] != b"ftyp":
+        return None
+    _VID_RODADA[0] += 1
+    return (b, "video/mp4")
+
+
+def precisa_ver_video(a, it):
+    """IA descartou por falta de local, mas é vídeo: vale assistir o vídeo inteiro."""
+    if a.get("valido") or not it.get("eh_video") or not it.get("midia_url"):
+        return False
+    d = ((a.get("motivo") or "") + " " + (a.get("descricao") or "")).lower()
+    return a.get("tipo") in ("nenhum", "", None) and any(w in d for w in ("local", "bairro", "rua", "especific")) and any(w in d for w in ("água", "agua", "alag", "chuva", "enxurrada", "córrego", "corrego", "inund", "boiando"))
 
 
 def validar_analise(a):

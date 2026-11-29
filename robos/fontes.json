@@ -141,8 +141,8 @@
   },
   "ocr": {
     "ativo": true,
-    "max_por_rodada": 6,
-    "max_dia": 60
+    "max_por_rodada": 12,
+    "max_dia": 300
   },
   "stories_prioridade_ocr": ["giovanisilvaoficial"],
   "telegram_canais": [
