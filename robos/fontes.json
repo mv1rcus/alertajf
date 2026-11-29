@@ -116,7 +116,7 @@
       "max_perfis": 20,
       "intervalo_min": 30,
       "filtrar_por_flag": true,
-      "rapidos": ["giovanisilvaoficial", "jfnoticias.com.br", "transitojuizdefora", "plantaojuizdeforaoficial"],
+      "rapidos": ["giovanisilvaoficial", "jfnoticias.com.br", "transitojuizdefora", "plantaojuizdeforaoficial", "eucurtojf_"],
       "rapido_min": 15,
       "teto_dia": 60,
       "teto_mes": 260,
@@ -143,8 +143,8 @@
   },
   "ocr": {
     "ativo": true,
-    "max_por_rodada": 12,
-    "max_dia": 300
+    "max_por_rodada": 40,
+    "max_dia": 500
   },
   "stories_prioridade_ocr": ["giovanisilvaoficial"],
   "telegram_canais": [
