@@ -71,7 +71,7 @@
       "alertajf"
     ],
     "perfis_por_varredura": 9,
-    "intervalo_min": 15,
+    "intervalo_min": 5,
     "teto": {
       "scrappa": {
         "mes": 450,
@@ -113,7 +113,7 @@
     },
     "stories": {
       "max_perfis": 20,
-      "intervalo_min": 60,
+      "intervalo_min": 30,
       "filtrar_por_flag": true,
       "teto_dia": 60,
       "teto_mes": 260,
