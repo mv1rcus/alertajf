@@ -130,7 +130,7 @@
       "intervalo_calmaria_min": 720,
       "hera": {
         "ativo": true,
-        "teto_dia": 300,
+        "teto_dia": 500,
         "teto_total": 2400
       }
     },
