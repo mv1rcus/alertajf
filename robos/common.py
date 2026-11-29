@@ -13,7 +13,7 @@ try:
 except Exception:
     pass
 _INICIO = time.time()
-ORCAMENTO_S = 600  # a IA para de analisar depois de 10 min: o job tem limite de 15 e não pode travar a fila
+ORCAMENTO_S = 840  # a IA para de analisar depois de 10 min: o job tem limite de 15 e não pode travar a fila
 _GEMINI_ESGOTADO = [False]
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -242,7 +242,7 @@ _ULTIMA = [0.0]
 
 def _ritmo():
     """Free tier do Gemini tem poucos pedidos por minuto: espaça as chamadas: 5 s por processo (era 10, tempestade: velocidade), robo1+robo2 em paralelo somam ~12/min."""
-    falta = 5 - (time.time() - _ULTIMA[0])
+    falta = 4 - (time.time() - _ULTIMA[0])
     if falta > 0:
         time.sleep(falta)
     _ULTIMA[0] = time.time()

@@ -959,6 +959,8 @@ def main_stories(cfg):
                 return 0
     limite = c.agora() - dt.timedelta(hours=c.JANELA_HORAS)
     lidos = novos = aprov = 0
+    _prio = list(st.get("rapidos") or [])  # perfis prioritários primeiro: se o orçamento de tempo acabar, só sobra cauda sem prioridade
+    linhas = sorted(linhas, key=lambda r: (_prio.index(r.get("username")) if r.get("username") in _prio else 99))
     for r in linhas:
         try:
             if r.get("status") != "success" or not r.get("storyId"):
