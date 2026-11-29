@@ -139,6 +139,11 @@
         "max_perfis": 5,
         "teto_dia": 40,
         "teto_mes": 550
+      },
+      "apify2": {
+        "ativo": true,
+        "teto_dia": 150,
+        "teto_mes": 1200
       }
     },
     "perfis_fora": {
