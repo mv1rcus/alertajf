@@ -54,6 +54,7 @@
     "perfis": [
       "giovanisilvaoficial",
       "falalinharess",
+      "jf_ffc_city",
       "transitojuizdefora",
       "noticiasjf1",
       "luismar.tv",
@@ -72,7 +73,7 @@
       "rcwtv",
       "alertajf"
     ],
-    "perfis_por_varredura": 19,
+    "perfis_por_varredura": 20,
     "intervalo_min": 3,
     "teto": {
       "scrappa": {
@@ -117,7 +118,7 @@
       "max_perfis": 20,
       "intervalo_min": 30,
       "filtrar_por_flag": true,
-      "rapidos": ["giovanisilvaoficial", "jfnoticias.com.br", "transitojuizdefora", "plantaojuizdeforaoficial", "eucurtojf_", "falalinharess"],
+      "rapidos": ["giovanisilvaoficial", "jfnoticias.com.br", "transitojuizdefora", "plantaojuizdeforaoficial", "eucurtojf_", "falalinharess", "jf_ffc_city"],
       "rapido_min": 15,
       "teto_dia": 60,
       "teto_mes": 260,
