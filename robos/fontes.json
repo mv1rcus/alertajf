@@ -120,7 +120,7 @@
       "max_perfis": 30,
       "intervalo_min": 30,
       "filtrar_por_flag": true,
-      "rapidos": ["giovanisilvaoficial", "jfnoticias.com.br", "transitojuizdefora", "plantaojuizdeforaoficial", "eucurtojf_", "falalinharess", "jf_ffc_city", "ricardoribeirojornalista", "pjfemalerta"],
+      "rapidos": [],
       "rapido_min": 15,
       "teto_dia": 60,
       "teto_mes": 260,
