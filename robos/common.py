@@ -13,7 +13,7 @@ try:
 except Exception:
     pass
 _INICIO = time.time()
-ORCAMENTO_S = 840  # a IA para de analisar depois de 10 min: o job tem limite de 15 e não pode travar a fila
+ORCAMENTO_S = 360  # a IA para de analisar depois de 6 min: robo3/4 só rodam depois do robo1, então rodada longa atrasa o pin; o resto fica pra próxima rodada
 _GEMINI_ESGOTADO = [False]
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
