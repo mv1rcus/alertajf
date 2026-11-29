@@ -133,6 +133,12 @@
         "ativo": true,
         "teto_dia": 750,
         "teto_total": 2400
+      },
+      "joj": {
+        "ativo": true,
+        "max_perfis": 5,
+        "teto_dia": 40,
+        "teto_mes": 550
       }
     },
     "perfis_fora": {
@@ -150,7 +156,9 @@
     "max_por_rodada": 40,
     "max_dia": 500
   },
-  "stories_prioridade_ocr": ["giovanisilvaoficial"],
+  "stories_prioridade_ocr": [
+    "giovanisilvaoficial"
+  ],
   "telegram_canais": [
     [
       "JFNews",

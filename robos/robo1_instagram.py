@@ -810,6 +810,37 @@ def _ler_stories_apify(nomes, chave):
                       {"Authorization": "Bearer " + chave}, {"usernames": nomes, "includeFullStoryData": True}, 150)
 
 
+def _ler_stories_joj(nomes, chave):
+    """JoJ API (plano gratis 600/mes): 1 chamada por perfil, mais 1 para resolver o id se o hera ainda nao guardou.
+    Mesmo formato de linha do Apify/hera. 3a reserva."""
+    h = {"X-JoJAPI-Key": chave}
+    base = "https://ig-ipeerapis.jojapi.net/v1/"
+    ids = c.estado_ler("herascrape_ids")
+    ids = ids if isinstance(ids, dict) else {}
+    out = []
+    for nome in nomes:
+        uid = ids.get(nome)
+        if not uid:
+            d = _post_json(base + "get_ig_user_id.php?username=" + urllib.parse.quote(nome), h, None, 40)
+            uid = ((d.get("data") or {}).get("user_id"))
+            if not uid:
+                continue
+            ids[nome] = uid
+            c.estado_gravar("herascrape_ids", ids)
+        d = _post_json(base + "get_ig_user_stories.php?user_id=" + str(uid), h, None, 60)
+        for it in ((d.get("data") or {}).get("stories") or []):
+            video = (it.get("media_type") == "video") and bool(it.get("video_url"))
+            cap = it.get("caption")
+            out.append({"status": "success", "storyId": str(it.get("pk") or it.get("id") or ""), "username": nome,
+                        "postedAt": dt.datetime.fromtimestamp(it.get("taken_at") or 0, dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+                        "mediaType": "video" if video else "image",
+                        "videoUrl": it.get("video_url") if video else None,
+                        "imageUrl": it.get("display_url"), "mediaUrl": it.get("display_url"),
+                        "caption": (cap.get("text") if isinstance(cap, dict) else cap) or "",
+                        "locations": [], "hashtags": []})
+    return out
+
+
 def _ler_stories_hera(nomes, chave):
     """herascrape: 1 chamada por perfil (bandeja de stories ativos, 24h). Saldo pre-pago (~2.500 chamadas, NAO renova:
     acabou, acabou — por isso o teto_total interno). Mesmo formato de linha do Apify. pk do perfil fica no estado
@@ -939,22 +970,52 @@ def main_stories(cfg):
             print("stories: teto do hera atingido, Apify assume dentro dos tetos dele")
         if linhas is None:
             if u["dia_usado"] + len(perfis) > st.get("teto_dia", 60) or u["usado"] + len(perfis) > st.get("teto_mes", 800):
-                c.log_robo("robo1_instagram", True, "Stories: teto de leituras atingido (dia %d, mês %d), sem gastar" % (u["dia_usado"], u["usado"]))
+                c.log_robo("robo1_instagram", True, "Stories: teto do Apify atingido (dia %d, mês %d), tenta a JoJ" % (u["dia_usado"], u["usado"]))
+            elif time.time() >= u.get("pausa_ate", 0) or True:
+                u["ultimo"] = time.time()
+                u["usado"] += len(perfis)  # conta antes: se cair no meio, o gasto já está contado
+                u["dia_usado"] += len(perfis)
+                _salvar_uso(uso)
+                try:
+                    linhas = _ler_stories_apify(perfis, chave)
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 402, 403, 429):
+                        u["pausa_ate"] = time.time() + (24 if e.code != 429 else 1) * 3600
+                        _salvar_uso(uso)
+                    c.log_robo("robo1_instagram", False, "Stories (apify): HTTP %s, tenta a JoJ" % e.code)
+                except Exception as e:
+                    c.log_robo("robo1_instagram", False, "Stories (apify): %s %s, tenta a JoJ" % (type(e).__name__, str(e)[:100]))
+        if linhas is None:  # 3a reserva: JoJ API (plano gratis 600/mes), so depois do hera e do Apify
+            jc = st.get("joj") or {}
+            chave_j = os.environ.get("JOJ_KEY")
+            uj = uso.setdefault("stories_joj", {})
+            if uj.get("mes") != mes:
+                uj.update(mes=mes, usado=0)
+            if uj.get("dia") != dia:
+                uj.update(dia=dia, dia_usado=0)
+            # cota pequena (600/mes): so os primeiros perfis da lista; 1 chamada por perfil + 1 se o id ainda nao esta em cache
+            perfis = perfis[:jc.get("max_perfis", 5)]
+            ids_c = c.estado_ler("herascrape_ids")
+            ids_c = ids_c if isinstance(ids_c, dict) else {}
+            custo = len(perfis) + sum(1 for p_ in perfis if not ids_c.get(p_))
+            if not chave_j or not jc.get("ativo", True) or time.time() < uj.get("pausa_ate", 0):
                 return 0
-            u["ultimo"] = time.time()
-            u["usado"] += len(perfis)  # conta antes: se cair no meio, o gasto já está contado
-            u["dia_usado"] += len(perfis)
+            if uj["dia_usado"] + custo > jc.get("teto_dia", 20) or uj["usado"] + custo > jc.get("teto_mes", 550):
+                return 0
+            uj["usado"] += custo
+            uj["dia_usado"] += custo
             _salvar_uso(uso)
             try:
-                linhas = _ler_stories_apify(perfis, chave)
+                linhas = _ler_stories_joj(perfis, chave_j)
+                via = "joj"
             except urllib.error.HTTPError as e:
                 if e.code in (401, 402, 403, 429):
-                    u["pausa_ate"] = time.time() + (24 if e.code != 429 else 1) * 3600
+                    uj["pausa_ate"] = time.time() + (24 if e.code != 429 else 1) * 3600
                     _salvar_uso(uso)
-                c.log_robo("robo1_instagram", False, "Stories (apify): HTTP %s" % e.code)
+                c.log_robo("robo1_instagram", False, "Stories (joj): HTTP %s" % e.code)
                 return 0
             except Exception as e:
-                c.log_robo("robo1_instagram", False, "Stories (apify): %s %s" % (type(e).__name__, str(e)[:100]))
+                c.log_robo("robo1_instagram", False, "Stories (joj): %s %s" % (type(e).__name__, str(e)[:100]))
                 return 0
     limite = c.agora() - dt.timedelta(hours=c.JANELA_HORAS)
     lidos = novos = aprov = 0
