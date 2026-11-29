@@ -28,6 +28,11 @@ env:
   CREATORCRAWL_KEY: ${{ secrets.CREATORCRAWL_KEY }}
   HERASCRAPE_KEY: ${{ secrets.HERASCRAPE_KEY }}
   JOJ_KEY: ${{ secrets.JOJ_KEY }}
+  APIFY_TOKEN_2: ${{ secrets.APIFY_TOKEN_2 }}
+  APIFY_TOKEN_3: ${{ secrets.APIFY_TOKEN_3 }}
+  HERASCRAPE_KEY_2: ${{ secrets.HERASCRAPE_KEY_2 }}
+  HERASCRAPE_KEY_3: ${{ secrets.HERASCRAPE_KEY_3 }}
+  JOJ_KEY_2: ${{ secrets.JOJ_KEY_2 }}
 defaults:
   run:
     working-directory: robos
