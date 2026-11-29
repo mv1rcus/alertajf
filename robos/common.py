@@ -151,6 +151,13 @@ def chuva_confirmada():
     """True só com chuva medida na última hora (sem contar previsão). Usado para economizar cota de serviços pagos no plano grátis."""
     if os.environ.get("FORCAR_VARREDURA") == "1":
         return True
+    ts = estado_ler("modo_tempestade")  # {"ate": ISO-8601 UTC}: mantém os robôs acordados até essa hora (dia de temporal previsto)
+    try:
+        if isinstance(ts, dict) and ts.get("ate") and agora() < dt.datetime.fromisoformat(ts["ate"]):
+            print("modo tempestade ligado até", ts["ate"])
+            return True
+    except Exception as e:
+        print("modo_tempestade ilegível:", e)
     mm_cem = _cemaden_acc1h_jf()
     if mm_cem is not None and mm_cem >= 0.2:
         print(f"chuva confirmada por estação Cemaden: {mm_cem:.2f} mm na última hora")
