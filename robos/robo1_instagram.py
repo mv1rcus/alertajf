@@ -894,6 +894,13 @@ def main_stories(cfg):
         if u.get("dia") != dia:
             u.update(dia=dia, dia_usado=0)
         intervalo = st.get("intervalo_min", 30) if confirmada else st.get("intervalo_calmaria_min", 720)
+        rap = st.get("rapidos") or []
+        cheio = time.time() - u.get("ultimo_cheio", 0) >= intervalo * 60 - 60
+        if rap and confirmada and not cheio:  # rodada rápida (15 min): só os perfis mais ativos; a cheia segue a cada intervalo_min
+            perfis = [p for p in perfis if p in rap]
+            intervalo = st.get("rapido_min", 15)
+            if not perfis:
+                return 0
         if time.time() - u.get("ultimo", 0) < intervalo * 60 - 60:
             return 0
         if time.time() < u.get("pausa_ate", 0):
@@ -910,6 +917,8 @@ def main_stories(cfg):
                 and uh.get("dia_usado", 0) + len(perfis) <= hc.get("teto_dia", 114) \
                 and uh.get("total", 0) + len(perfis) <= hc.get("teto_total", 2400):
             u["ultimo"] = time.time()
+            if len(perfis) > len(rap) or not rap:
+                u["ultimo_cheio"] = time.time()
             uh["total"] = uh.get("total", 0) + len(perfis)
             uh["dia_usado"] += len(perfis)
             _salvar_uso(uso)
