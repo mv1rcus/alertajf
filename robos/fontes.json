@@ -52,6 +52,7 @@
   "instagram_backend": "servicos",
   "servicos": {
     "perfis": [
+      "giovanisilvaoficial",
       "transitojuizdefora",
       "noticiasjf1",
       "luismar.tv",
@@ -70,7 +71,7 @@
       "rcwtv",
       "alertajf"
     ],
-    "perfis_por_varredura": 17,
+    "perfis_por_varredura": 18,
     "intervalo_min": 5,
     "teto": {
       "scrappa": {
@@ -143,6 +144,7 @@
     "max_por_rodada": 6,
     "max_dia": 60
   },
+  "stories_prioridade_ocr": ["giovanisilvaoficial"],
   "telegram_canais": [
     [
       "JFNews",

@@ -969,6 +969,8 @@ def main_stories(cfg):
                 img = c.ocr_imagem(cfg, r.get("imageUrl") or r.get("mediaUrl"))
                 if not img:
                     continue
+            elif nome in (cfg.get("stories_prioridade_ocr") or []):  # perfil que escreve o local na imagem: lê a imagem mesmo com texto
+                img = c.ocr_imagem(cfg, r.get("imageUrl") or r.get("mediaUrl"))
             a = c.analisar(it, imagem=img)
             ok, motivo = c.validar_analise(a)
             it.update(analise=a, estado="analisado" if ok else "descartado", motivo=motivo or None)
