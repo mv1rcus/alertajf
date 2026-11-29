@@ -64,7 +64,7 @@ def main():
         except Exception:
             pass
         itens.append(it)
-    itens = itens[:10]
+    itens = itens[:25]
     if not itens:
         c.log_robo("robo3_baixar", True, "nada na fila para baixar")
         return 0

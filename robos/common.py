@@ -352,7 +352,7 @@ def ocr_imagem(cfg, url):
 _VID_RODADA = [0]
 
 
-def baixar_video(cfg, url, max_rodada=4, max_bytes=14_000_000):
+def baixar_video(cfg, url, max_rodada=8, max_bytes=14_000_000):
     """Baixa o vídeo (mp4) pro Gemini assistir e ouvir (local falado/escrito no vídeo). (bytes, mime) ou None."""
     if not url or not GEMINI_KEY or _GEMINI_ESGOTADO[0] or _VID_RODADA[0] >= max_rodada:
         return None
