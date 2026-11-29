@@ -76,7 +76,7 @@
       "alertajf"
     ],
     "perfis_por_varredura": 22,
-    "intervalo_min": 3,
+    "intervalo_min": 1,
     "teto": {
       "scrappa": {
         "mes": 450,
