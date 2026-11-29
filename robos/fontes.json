@@ -100,7 +100,7 @@
       },
       "embed": {
         "mes": 100000,
-        "dia": 3000,
+        "dia": 6000,
         "principal": true
       },
       "herascrape": {
