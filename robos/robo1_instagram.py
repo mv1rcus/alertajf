@@ -1009,6 +1009,30 @@ def main_stories(cfg):
                     c.log_robo("robo1_instagram", False, "Stories (apify conta 2): HTTP %s, tenta a JoJ" % e.code)
                 except Exception as e:
                     c.log_robo("robo1_instagram", False, "Stories (apify conta 2): %s %s, tenta a JoJ" % (type(e).__name__, str(e)[:100]))
+        if linhas is None:  # 3a conta Apify (xitik2, plano gratis proprio): entra quando a 1a bate teto ou erra
+            ac = st.get("apify3") or {}
+            chave3 = os.environ.get("APIFY_TOKEN_3")
+            u3 = uso.setdefault("stories_apify3", {})
+            if u3.get("mes") != mes:
+                u3.update(mes=mes, usado=0)
+            if u3.get("dia") != dia:
+                u3.update(dia=dia, dia_usado=0)
+            if chave3 and ac.get("ativo", True) and time.time() >= u3.get("pausa_ate", 0) \
+                    and u3["dia_usado"] + len(perfis) <= ac.get("teto_dia", 150) \
+                    and u3["usado"] + len(perfis) <= ac.get("teto_mes", 1200):
+                u3["usado"] += len(perfis)
+                u3["dia_usado"] += len(perfis)
+                _salvar_uso(uso)
+                try:
+                    linhas = _ler_stories_apify(perfis, chave3)
+                    via = "apify3"
+                except urllib.error.HTTPError as e:
+                    if e.code in (401, 402, 403, 429):
+                        u3["pausa_ate"] = time.time() + (24 if e.code != 429 else 1) * 3600
+                        _salvar_uso(uso)
+                    c.log_robo("robo1_instagram", False, "Stories (apify conta 3): HTTP %s, tenta a JoJ" % e.code)
+                except Exception as e:
+                    c.log_robo("robo1_instagram", False, "Stories (apify conta 3): %s %s, tenta a JoJ" % (type(e).__name__, str(e)[:100]))
         if linhas is None:  # 3a reserva: JoJ API (plano gratis 600/mes), so depois do hera e do Apify
             jc = st.get("joj") or {}
             chave_j = os.environ.get("JOJ_KEY")

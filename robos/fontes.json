@@ -144,6 +144,11 @@
         "ativo": true,
         "teto_dia": 150,
         "teto_mes": 1200
+      },
+      "apify3": {
+        "ativo": true,
+        "teto_dia": 150,
+        "teto_mes": 1200
       }
     },
     "perfis_fora": {
