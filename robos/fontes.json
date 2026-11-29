@@ -122,8 +122,8 @@
       "filtrar_por_flag": true,
       "rapidos": [],
       "rapido_min": 15,
-      "teto_dia": 60,
-      "teto_mes": 260,
+      "teto_dia": 150,
+      "teto_mes": 1200,
       "logado": {
         "ativo": true,
         "intervalo_min": 20
