@@ -3,7 +3,6 @@
     "alertajf",
     "luismar.tv",
     "jfnoticias.com.br",
-    "jfdepressao02",
     "eucurtojf",
     "noticiasjf1",
     "tribunademinas",
@@ -56,7 +55,6 @@
       "transitojuizdefora",
       "noticiasjf1",
       "luismar.tv",
-      "jfdepressao02",
       "jfnoticias.com.br",
       "eucurtojf_",
       "matheusbrumjornalista",
@@ -152,6 +150,7 @@
     ]
   ],
   "perfis_inativos": {
-    "jfdepressao": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou"
+    "jfdepressao": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou",
+    "jfdepressao02": "caiu do ar (aviso do Marcus 29/11); religar so se ele avisar que voltou"
   }
 }
