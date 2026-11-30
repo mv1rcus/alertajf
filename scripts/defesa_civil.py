@@ -136,7 +136,15 @@ def baixar():
 
 
 def main():
-    caminho = sys.argv[1] if len(sys.argv) > 1 else baixar()
+    if len(sys.argv) > 1:
+        caminho = sys.argv[1]
+    else:
+        try:
+            caminho = baixar()
+        except subprocess.CalledProcessError as e:
+            # fonte fora do ar ou lenta: mantém o arquivo anterior (já copiado pelo workflow) e tenta de novo no próximo ciclo
+            print("::warning::Defesa Civil: download falhou (curl %s), mantendo o arquivo anterior" % e.returncode)
+            return
     novos = ler(caminho)
     feed_atualizado = cabecalho_feed(caminho)
     antigos = []
