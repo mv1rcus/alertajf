@@ -211,7 +211,7 @@ function Index() {
   const forecastShare = `${rainVerdict}${bairro ? ` no bairro ${bairro.nome}` : ""} em Juiz de Fora. Previsão hora a hora, Rio Paraibuna e relatos da cidade no Alerta JF (projeto independente): ${SITE}/#previsao`;
   const contagemPorTipo = liveReports.reduce((acc, r) => { acc[r.kind] = (acc[r.kind] ?? 0) + 1; return acc; }, {} as Record<string, number>);
   const visibleReports = liveReports.filter(r => (kind === "all" || r.kind === kind) && `${r.street} ${r.neighborhood}`.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")));
-  const toPoint = (r: Report): Ponto => ({ id: r.id, nome: r.street, descricao: `${labels[r.kind]} · ${dateTime(r.observed_at)} · Relato da comunidade, não verificado · ${r.seen_count} apoios`, lat: r.lat, lng: r.lng, tipo: r.kind, media: r.media });
+  const toPoint = (r: Report): Ponto => ({ id: r.id, nome: r.street, descricao: `${labels[r.kind]} · ${dateTime(r.observed_at)} · Relato da comunidade, não verificado · ${r.seen_count} apoios`, lat: r.lat, lng: r.lng, tipo: r.kind, media: r.media, views: r.view_count });
   function gps() {
     setLocationNote("Buscando sua localização…");
     if (!navigator.geolocation) { setLocationNote("GPS indisponível. Escolha o ponto no mapa."); return; }

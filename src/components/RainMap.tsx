@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Ponto } from "@/lib/pontos";
 import type { RainViewerData } from "@/lib/rainviewer";
-import { reportMediaUrl, type ReportMedia } from "@/lib/reports";
+import { countCommunityMediaView, reportMediaUrl, type ReportMedia } from "@/lib/reports";
 
 const icons = { alagamento: "🌊", interdicao: "🚧", deslizamento: "⛰", sem_luz: "💡", relato: "📍" };
 const colors = { alagamento: "#137eac", interdicao: "#bc5234", deslizamento: "#a0742a", sem_luz: "#6b5bb5", relato: "#127e86" };
@@ -48,6 +48,23 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
     const group = markers.current; if (!group) return;
     const buildPopup = (p: Ponto) => {
       const popup = document.createElement("div");
+      // Contador de visualizações da mídia do pino: 1 por sessão por relato.
+      // Vídeo conta no play; foto conta ao abrir o pino (ela já aparece no popup).
+      // Nunca bloqueia a mídia: em caso de falha o contador só não aparece.
+      let viewCounted = false;
+      const views = document.createElement("small");
+      views.className = "popup-views";
+      views.style.display = "none";
+      const showViews = (n: number) => {
+        views.textContent = `👁 ${n} ${n === 1 ? "visualização" : "visualizações"}`;
+        views.style.display = "";
+      };
+      if (typeof p.views === "number" && p.views > 0) showViews(p.views);
+      const registerView = () => {
+        if (viewCounted) return;
+        viewCounted = true;
+        countCommunityMediaView(p.id).then((n) => { if (n !== null) showViews(n); });
+      };
       // Cliques dentro do popup (controles do player de vídeo) chegam até
       // o contêiner do mapa: o Leaflet os trata como clique no mapa e fecha o popup,
       // cortando o vídeo. Bloqueamos a propagação na raiz do conteúdo do popup.
@@ -66,6 +83,7 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
             // controles fica carregando para sempre. Com preload="none" o navegador
             // não baixa nada até a pessoa tocar no play do próprio player.
             const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "none"; v.src = url;
+            v.addEventListener("play", registerView);
             return v;
           }
           const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -103,6 +121,7 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
           car.append(nav("\u2039", "prev", -1, "Mídia anterior"), nav("\u203a", "next", 1, "Próxima mídia"));
           box.append(car, dots, credit); go(0);
         }
+        box.append(views);
         popup.append(box);
       }
       const shareText = `${p.nome}: ${p.descricao}. Compartilhado pelo Alerta JF, projeto independente: ${SITE}/#ocorrencias`;
@@ -113,18 +132,21 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
       share.target = "_blank"; share.rel = "noopener noreferrer";
       share.addEventListener("click", (e) => { if (typeof navigator.share === "function") { e.preventDefault(); navigator.share({ text: shareText }).catch(() => {}); } });
       popup.append(share);
-      return popup;
+      const onOpen = p.media?.length && !p.media.some((m) => m.kind === "video") ? registerView : undefined;
+      return { el: popup, onOpen };
     };
     const seen = new Set<string>();
     pontos.forEach(p => {
       seen.add(p.id);
-      const sig = JSON.stringify(p);
+      // views muda a cada visualização e não pode derrubar um popup aberto (vídeo tocando)
+      const sig = JSON.stringify({ ...p, views: undefined });
       if (markerSigs.current.get(p.id) === sig) return;
       const old = markerLayers.current.get(p.id);
       if (old) group.removeLayer(old);
       const icon = L.divIcon({ className: "", html: `<div class="pin" style="background:${colors[p.tipo]}">${icons[p.tipo]}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] });
-      const marker = L.marker([p.lat, p.lng], { icon }).bindPopup(buildPopup(p), { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) });
-      marker.on("popupopen", () => { openPonto.current = p.id; });
+      const built = buildPopup(p);
+      const marker = L.marker([p.lat, p.lng], { icon }).bindPopup(built.el, { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) });
+      marker.on("popupopen", () => { openPonto.current = p.id; built.onOpen?.(); });
       marker.on("popupclose", () => { if (openPonto.current === p.id) openPonto.current = null; });
       marker.addTo(group);
       markerLayers.current.set(p.id, marker);
