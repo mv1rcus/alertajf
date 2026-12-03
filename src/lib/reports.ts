@@ -1,7 +1,7 @@
 // Only the public project URL and publishable key belong here. No service_role key.
 import { projectUrl, publishableKey } from './reports-config';
 export type ReportMedia = { path: string; kind: 'image'|'video'; credit?: string };
-export type CommunityReport = { id: string; street: string; neighborhood: string; kind: 'alagamento'|'interdicao'|'deslizamento'|'sem_luz'; description: string; lat: number; lng: number; observed_at: string; expires_at: string; status: 'community'; source: 'citizen'; seen_count: number; media?: ReportMedia[] };
+export type CommunityReport = { id: string; street: string; neighborhood: string; kind: 'alagamento'|'interdicao'|'deslizamento'|'sem_luz'; description: string; lat: number; lng: number; observed_at: string; expires_at: string; status: 'community'; source: 'citizen'; seen_count: number; view_count?: number; media?: ReportMedia[] };
 type Session = { access_token: string; refresh_token: string; expires_at: number };
 const storageKey = 'alertajf-community-session-v1';
 let pendingSession: Promise<string> | null = null;
@@ -50,6 +50,16 @@ export async function submitCommunityReport(payload: Record<string, unknown>) {
 }
 export async function reactToCommunityReport(reportId: string, reaction: 'seen'|'flag') {
   return request('/rest/v1/rpc/ajf_react', {report_id: reportId, reaction}, await session());
+}
+
+// Conta a visualização da mídia do pino (1 por sessão por relato, no play do vídeo
+// ou ao abrir pino com foto). Devolve o total de visualizações, ou null se falhar:
+// o contador nunca pode atrapalhar quem só quer ver a mídia.
+export async function countCommunityMediaView(reportId: string): Promise<number | null> {
+  try {
+    const data = await request('/rest/v1/rpc/ajf_view', {report_id: reportId}, await session());
+    return typeof data === 'number' ? data : null;
+  } catch { return null; }
 }
 
 export async function withdrawCommunityReport(reportId: string) {
