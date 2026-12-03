@@ -17,6 +17,7 @@ import { lazyWithRetry } from "@/lib/lazy-retry";
 import { riverReadingAge, riverReadingStale } from "@/lib/river-freshness";
 import { InstallApp } from "@/components/InstallApp";
 import { MapBoundary } from "@/components/MapBoundary";
+import { NatalTema, GorroNatal, natalCss, temaNatalAtivo } from "@/components/NatalTema"; // NATAL
 
 const RainMap = lazyWithRetry(() => import("@/components/RainMap"));
 export const Route = createFileRoute("/")({ head: () => ({ meta: [
@@ -247,10 +248,11 @@ function Index() {
   function reportShare(r: Report) {
     return `${labels[r.kind]} em ${r.street}, ${r.neighborhood}, observado às ${clock(r.observed_at)}. Relato da comunidade, não verificado. Compartilhado pelo Alerta JF, projeto independente: ${SITE}/#ocorrencias`;
   }
-  return <div className="ajf">
-    <style>{styles}</style>
+  const natal = temaNatalAtivo(); // NATAL
+  return <div className={natal ? "ajf natal" : "ajf"}>
+    <style>{styles}{natal ? natalCss : ""}</style>{natal && <NatalTema />}
     <a className="skip" href="#main">Pular para o conteúdo</a>
-    <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/></span>Alerta<span>JF</span><small>JUIZ DE FORA · MG</small></a><nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
+    <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/>{natal && <GorroNatal />}</span>Alerta<span>JF</span><small>JUIZ DE FORA · MG</small></a><nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
     <main id="main">
       {bannerChuva && <div className="banner-chuva" role="alert"><CloudRain size={20}/><div><b>Chuva forte em Juiz de Fora</b><p>{bannerTexto ? `${bannerTexto}. ` : "Chuva intensa detectada agora pelas estações da cidade. "}Evite áreas de alagamento e não atravesse enxurrada. Em perigo, ligue <a href="tel:199">199</a>. <a href="#ocorrencias">Ver o mapa</a></p></div></div>}
       <div className="eyebrow">PAINEL AMBIENTAL · JUIZ DE FORA / MG</div>
