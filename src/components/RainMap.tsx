@@ -3,10 +3,13 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Ponto } from "@/lib/pontos";
 import type { RainViewerData } from "@/lib/rainviewer";
+import { temaNatalAtivo } from "@/lib/tema";
+import { estadoNoel, noelNoMapa, POLO_NORTE } from "@/lib/papaiNoel";
 import { countCommunityMediaView, reportMediaUrl, type ReportMedia } from "@/lib/reports";
 
 const icons = { alagamento: "🌊", interdicao: "🚧", deslizamento: "⛰", sem_luz: "💡", relato: "📍" };
 const colors = { alagamento: "#137eac", interdicao: "#bc5234", deslizamento: "#a0742a", sem_luz: "#6b5bb5", relato: "#127e86" };
+const NOEL_SVG = (n: number) => `<svg viewBox="0 0 48 48" width="SZ" height="SZ"><circle cx="24" cy="29" r="14" fill="#f6d3b3"/><path d="M8 27c0-12 8-20 18-20 4 0 7 2 9 4-3 0-4 2-3 4 3 2 5 7 5 12z" fill="#d62d2d"/><rect x="8" y="22" width="32" height="7" rx="3.5" fill="#fff"/><circle cx="38" cy="10" r="4" fill="#fff"/><path d="M11 33c2 10 8 13 13 13s11-3 13-13c-4 3-8 3-13 3s-9 0-13-3z" fill="#fff"/><circle cx="19" cy="29" r="1.8" fill="#222"/><circle cx="29" cy="29" r="1.8" fill="#222"/><circle cx="24" cy="33" r="2.4" fill="#e88"/></svg>`.replace(/SZ/g, String(n));
 const SITE = "https://alertajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
@@ -32,6 +35,9 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
   const [playing, setPlaying] = useState(false);
   const [now, setNow] = useState(Date.now());
   const [basemapError, setBasemapError] = useState(false);
+  const noel = useRef<L.LayerGroup | null>(null);
+  const [noelTexto, setNoelTexto] = useState<string | null>(null);
+  const natal = temaNatalAtivo() && noelNoMapa();
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { scrollWheelZoom: false }).setView([-21.7642, -43.3503], 9);
@@ -42,6 +48,30 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
     const resize = new ResizeObserver(() => m.invalidateSize()); resize.observe(el.current);
     return () => { resize.disconnect(); m.remove(); map.current = null; };
   }, []);
+  // Papai Noel (tema de Natal): parado no Polo Norte até 24/12, em JF entregando bairros no dia 25.
+  useEffect(() => {
+    const m = map.current; if (!m || !natal) return;
+    const g = L.layerGroup().addTo(m); noel.current = g;
+    const desenhar = () => {
+      g.clearLayers();
+      const e = estadoNoel(); setNoelTexto(e.texto);
+      if (e.fase === "jf") {
+        e.entregues.forEach(b => L.marker([b.lat, b.lon], { icon: L.divIcon({ className: "", html: '<div class="noel-entrega"></div>', iconSize: [12, 12] }), keyboard: false }).bindTooltip(`${b.nome}: presente entregue`).addTo(g));
+        if (e.entregues.length) L.polyline([...e.entregues, e.atual].map(b => [b.lat, b.lon] as [number, number]), { color: "#ff6a6a", weight: 2, dashArray: "6 8" }).addTo(g);
+      }
+      santa = L.marker(e.pos, { icon: L.divIcon({ className: "noel-icone", html: `<div class="noel-pino${e.fase === "polo" ? " noel-parado" : ""}">${NOEL_SVG(44)}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000 }).bindTooltip(e.fase === "polo" ? "Papai Noel · Polo Norte" : `Papai Noel · ${e.atual.nome}`).addTo(g);
+    };
+    let santa: L.Marker | null = null;
+    desenhar(); const t = setInterval(desenhar, 60000);
+    // No Polo Norte ele anda um pouquinho de vez em quando (como quem prepara o trenó). Sem animação se o aparelho pede menos movimento.
+    const quieto = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const passeio = setInterval(() => {
+      if (quieto || !santa || estadoNoel().fase !== "polo" || Math.random() < 0.5) return;
+      santa.setLatLng([POLO_NORTE[0] + (Math.random() * 3 - 1.5), POLO_NORTE[1] + (Math.random() * 8 - 4)]);
+    }, 6000);
+    return () => { clearInterval(t); clearInterval(passeio); g.remove(); noel.current = null; };
+  }, [natal]);
+  const irAoNoel = () => { const e = estadoNoel(); map.current?.flyTo(e.fase === "polo" ? POLO_NORTE : e.pos, e.fase === "polo" ? 4 : 15); };
   // Mantém os marcadores entre atualizações dos dados: só recria o pino quando
   // o conteúdo do ponto muda, para não derrubar um popup aberto (ex.: vídeo tocando).
   useEffect(() => {
@@ -222,5 +252,5 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
   const ageMin = currentTime ? Math.max(0, Math.round((now - currentTime) / 60000)) : null;
   const currentForecast = source === "rainviewer" && current ? Boolean((current as { forecast?: boolean }).forecast) : false;
   const hasForecast = source === "rainviewer" && !!rvFrames?.some(f => f.forecast);
-  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/><div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : "AO VIVO"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
+  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : "AO VIVO"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
                }
