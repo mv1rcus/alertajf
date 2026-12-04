@@ -32,7 +32,7 @@ export type EstadoNoel =
 export function estadoNoel(agora = Date.now()): EstadoNoel {
   if (agora < INICIO) {
     const dias = Math.ceil((INICIO - agora) / 864e5);
-    return { fase: "polo", pos: POLO_NORTE, dias, texto: `Papai Noel está no Polo Norte. Ele chega em Juiz de Fora no Natal: ${dias === 1 ? "falta 1 dia" : `faltam ${dias} dias`}.` };
+    return { fase: "polo", pos: POLO_NORTE, dias, texto: `Papai Noel e a Mamãe Noel estão no Polo Norte, com os presentes. Ele chega em Juiz de Fora no Natal: ${dias === 1 ? "falta 1 dia" : `faltam ${dias} dias`}.` };
   }
   const f = Math.min(0.9999, Math.max(0, (agora - INICIO) / (FIM - INICIO)));
   const n = Math.floor(f * ROTA.length);

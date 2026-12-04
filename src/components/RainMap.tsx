@@ -59,6 +59,11 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
         e.entregues.forEach(b => L.marker([b.lat, b.lon], { icon: L.divIcon({ className: "", html: '<div class="noel-entrega"></div>', iconSize: [12, 12] }), keyboard: false }).bindTooltip(`${b.nome}: presente entregue`).addTo(g));
         if (e.entregues.length) L.polyline([...e.entregues, e.atual].map(b => [b.lat, b.lon] as [number, number]), { color: "#ff6a6a", weight: 2, dashArray: "6 8" }).addTo(g);
       }
+      if (e.fase === "polo") {
+        // Vila do Polo Norte: Mamãe Noel, presentes, árvore, boneco de neve e rena ao lado do Papai Noel.
+        const vila: [string, number, number, string, number][] = [["🤶", 80.9, 8, "Mamãe Noel · Polo Norte", 34], ["🎁", 80.6, -8, "Presentes do Papai Noel", 28], ["🎄", 81.3, -14, "Árvore de Natal", 30], ["⛄", 80.6, 15, "Boneco de neve", 28], ["🦌", 81.3, 14, "Rena do trenó", 28], ["🎁", 81.4, 4, "Mais presentes", 22]];
+        vila.forEach(([emoji, lat, lon, nome, sz]) => L.marker([lat, lon], { icon: L.divIcon({ className: "", html: `<div class="noel-pino noel-vila" style="font-size:${sz}px;line-height:1">${emoji}</div>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }), keyboard: false }).bindTooltip(nome).addTo(g));
+      }
       santa = L.marker(e.pos, { icon: L.divIcon({ className: "noel-icone", html: `<div class="noel-pino${e.fase === "polo" ? " noel-parado" : ""}">${NOEL_SVG(44)}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000 }).bindTooltip(e.fase === "polo" ? "Papai Noel · Polo Norte" : `Papai Noel · ${e.atual.nome}`).addTo(g);
     };
     let santa: L.Marker | null = null;
