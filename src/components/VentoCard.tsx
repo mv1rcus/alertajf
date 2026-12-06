@@ -6,7 +6,7 @@ type Hora = { h: string; raj: number };
 type Vento = { vel: number; raj: number; dir: number; agora: string; horas: Hora[] };
 
 const URL_VENTO = "https://api.open-meteo.com/v1/forecast?latitude=-21.7642&longitude=-43.3503&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m&hourly=wind_gusts_10m&wind_speed_unit=kmh&forecast_days=2&timezone=America%2FSao_Paulo";
-const SITE = "https://alertajf.vercel.app";
+const SITE = "https://chuvajf.vercel.app";
 const PONTOS = ["N", "NE", "L", "SE", "S", "SO", "O", "NO"];
 
 async function buscarVento(): Promise<Vento> {
@@ -54,8 +54,8 @@ export function VentoCard() {
   const maxRaj = ok ? Math.max(60, ...v.horas.map((x) => x.raj)) : 60;
   const picoProx = ok && v.horas.length ? v.horas.reduce((a, b) => (b.raj > a.raj ? b : a)) : null;
   const texto = ok
-    ? `Vento em Juiz de Fora agora: ${Math.round(v.vel)} km/h, rajadas de ${Math.round(v.raj)} km/h (${nivel(v.raj).toLowerCase()}), segundo o modelo Open-Meteo. Acompanhe no Alerta JF (projeto independente): ${SITE}`
-    : `Chuva, raios, vento e Rio Paraibuna em Juiz de Fora, no Alerta JF (projeto independente): ${SITE}`;
+    ? `Vento em Juiz de Fora agora: ${Math.round(v.vel)} km/h, rajadas de ${Math.round(v.raj)} km/h (${nivel(v.raj).toLowerCase()}), segundo o modelo Open-Meteo. Acompanhe no ChuvaJF (projeto independente): ${SITE}`
+    : `Chuva, raios, vento e Rio Paraibuna em Juiz de Fora, no ChuvaJF (projeto independente): ${SITE}`;
   const wa = `https://wa.me/?text=${encodeURIComponent(texto)}`;
   const tocar = (e: { preventDefault: () => void }) => { if (typeof navigator.share === "function") { e.preventDefault(); navigator.share({ text: texto }).catch(() => {}); } };
   return (

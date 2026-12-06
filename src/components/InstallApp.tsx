@@ -27,12 +27,12 @@ export function InstallApp() {
     catch { setNote("Use as instruções abaixo para adicionar pelo menu do navegador."); }
   }
   if (!ready || installed) return null;
-  return <section className="install-access" aria-label="Instalar Alerta JF">
+  return <section className="install-access" aria-label="Instalar ChuvaJF">
     <details>
       <summary><Smartphone size={18}/>Adicionar à tela inicial<span>Grátis</span></summary>
       <div className="install-instructions">
-        <p>Abra o Alerta JF pelo ícone no seu aparelho. Não precisa de loja de aplicativos.</p>
-        {prompt && <button type="button" className="primary" onClick={() => void install()}>Instalar Alerta JF</button>}
+        <p>Abra o ChuvaJF pelo ícone no seu aparelho. Não precisa de loja de aplicativos.</p>
+        {prompt && <button type="button" className="primary" onClick={() => void install()}>Instalar ChuvaJF</button>}
         {ios ? <p>No Safari, abra o menu e toque em Compartilhar (ou toque direto no ícone de compartilhar). Depois escolha "Adicionar à Tela de Início" e confirme em "Adicionar". Se a opção não aparecer, procure em "Editar Ações".</p>
           : android ? <p>No Chrome, toque no menu de três pontos e procure "Instalar e criar atalho", "Instalar app" ou "Adicionar à tela inicial". Confirme a instalação. O nome da opção varia conforme a versão.</p>
           : <p>No celular, abra este site no Safari (iPhone) ou Chrome (Android) e use o menu de compartilhar ou instalar. No computador, procure a opção de instalar no menu do navegador, se disponível.</p>}

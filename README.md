@@ -1,9 +1,9 @@
-# AlertaJF
+# ChuvaJF
 
 **Juiz de Fora de olho no tempo.** Mapa ao vivo de chuva, alagamentos e emergências em Juiz de Fora (MG).
 
-**Site no ar:** https://alertajf.vercel.app/
-**TikTok:** [@alertajf](https://www.tiktok.com/@alertajf)
+**Site no ar:** https://chuvajf.vercel.app/
+**TikTok:** [@alertajf](https://www.tiktok.com/@alertajf) (nome em troca para ChuvaJF)
 
 ## O que o site mostra
 
@@ -19,7 +19,7 @@ Tudo com dados focados em Juiz de Fora, gratuito e sem cadastro. Dá para instal
 
 ## Importante
 
-O AlertaJF é um **projeto independente**, sem vínculo com Prefeitura, Defesa Civil, INMET ou ANA. Os relatos da comunidade são publicados sem revisão prévia e não são verificados. Previsões e medições podem falhar ou atrasar. **Em perigo, busque um local seguro e use os canais oficiais (199 / 193).**
+O ChuvaJF é um **projeto independente**, sem vínculo com Prefeitura, Defesa Civil, INMET ou ANA. Os relatos da comunidade são publicados sem revisão prévia e não são verificados. Previsões e medições podem falhar ou atrasar. **Em perigo, busque um local seguro e use os canais oficiais (199 / 193).**
 
 ## Tecnologia
 

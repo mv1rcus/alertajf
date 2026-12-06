@@ -1,4 +1,4 @@
-// Alerta JF service worker: network-first for the app shell and static assets.
+// ChuvaJF service worker: network-first for the app shell and static assets.
 // Live data (Supabase, weather, official sources) is never cached.
 const CACHE = "alertajf-v1";
 const CACHEABLE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/og-image.png"];
