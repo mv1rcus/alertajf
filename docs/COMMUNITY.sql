@@ -1,4 +1,4 @@
--- ChuvaJF: community reports, no official verification claims.
+-- AlertaJF: community reports, no official verification claims.
 -- Apply only to the dedicated alertajf project. All tables are private to RPCs.
 begin;
 create schema if not exists ajf_private;

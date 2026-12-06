@@ -1,9 +1,9 @@
 // ChuvaJF service worker: network-first for the app shell and static assets.
 // Live data (Supabase, weather, official sources) is never cached.
-const CACHE = "chuvajf-v1";
+const CACHE = "alertajf-v1";
 const CACHEABLE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/og-image.png"];
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => { event.waitUntil(caches.delete("alertajf-v1").then(() => self.clients.claim())); });
+self.addEventListener("activate", (event) => { event.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
