@@ -1,8 +1,9 @@
 // Ruas de Juiz de Fora interditadas ou evacuadas desde a chuva de fevereiro de 2026.
 // Cada via tem fonte e data. Posição = centro da rua (geocodificado), não o ponto exato do bloqueio.
+// "tempo_real" = lista do portal PJF em Alerta (Waze), conferida em 06/12/2026.
 // Não existe lista oficial atual: "segundo_fonte" = listada pela fonte na data indicada e não reconfirmada depois.
 // Para tirar uma via do mapa quando for liberada, remova a linha (ou troque o status).
-export type ViaStatus = "confirmada" | "segundo_fonte" | "evacuada" | "atingida" | "nova";
+export type ViaStatus = "confirmada" | "segundo_fonte" | "evacuada" | "atingida" | "nova" | "tempo_real";
 export interface ViaInterditada { rua: string; bairro: string; lat: number; lng: number; status: ViaStatus; fonte: string; url: string; data: string; obs: string }
 export const VIAS_INTERDITADAS: ViaInterditada[] = [
  {
@@ -32,44 +33,44 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Eldorado",
   "lat": -21.73301,
   "lng": -43.36399,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Antônio Chimico Correa",
   "bairro": "Bom Clima",
   "lat": -21.72952,
   "lng": -43.36025,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Luiz José Esteves",
   "bairro": "São Bernardo",
   "lat": -21.75873,
   "lng": -43.3361,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Carlos Alves",
   "bairro": "Bonfim",
   "lat": -21.7378,
   "lng": -43.34449,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Doutor Geraldo Paleta",
@@ -87,33 +88,33 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Grajaú",
   "lat": -21.74735,
   "lng": -43.3416,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua João Luiz Alves",
   "bairro": "Vila Ideal",
   "lat": -21.77902,
   "lng": -43.32585,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Antônio Hespanhol Celeste",
   "bairro": "Jardim Olímpia",
   "lat": -21.79582,
   "lng": -43.34023,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Doutor Augusto Eckmann",
@@ -142,44 +143,44 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Parque Serra Verde",
   "lat": -21.76727,
   "lng": -43.32029,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Jorge Angel Livraga",
   "bairro": "Solidariedade",
   "lat": -21.77889,
   "lng": -43.33358,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua José Claro Dia",
   "bairro": "Dom Bosco",
   "lat": -21.7793,
   "lng": -43.36605,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Ouro Fino",
   "bairro": "Bonfim",
   "lat": -21.73727,
   "lng": -43.34295,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Cosette de Alencar",
@@ -197,11 +198,11 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Três Moinhos",
   "lat": -21.74177,
   "lng": -43.34006,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Missões",
@@ -252,33 +253,33 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Adolpho Vireque",
   "lat": -21.76737,
   "lng": -43.37233,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua Senador Feliciano Penna",
   "bairro": "Santa Terezinha",
   "lat": -21.74597,
   "lng": -43.36184,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Rua José Sobreira",
   "bairro": "Linhares",
   "lat": -21.73656,
   "lng": -43.32525,
-  "status": "segundo_fonte",
-  "fonte": "Tribuna de Minas",
-  "url": "https://tribunademinas.com.br/noticias/cidade/24-08-2026/seis-meses-apos-as-chuvas-quase-30-vias-ainda-tem-trechos-interditados-em-juiz-de-fora-confira-a-lista.html",
-  "data": "2026-08-24",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: Tribuna de Minas, 24/08."
  },
  {
   "rua": "Avenida Joaquim Vicente Guedes",
@@ -560,11 +561,11 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "bairro": "Paineiras (Morro do Cristo)",
   "lat": -21.76265,
   "lng": -43.35539,
-  "status": "segundo_fonte",
-  "fonte": "JF Diário",
-  "url": "https://jfdiario.com.br/quase-oito-meses-apos-as-chuvas-ruas-ainda-permanecem-interditadas-em-juiz-de-fora/",
-  "data": "2026-10-08",
-  "obs": ""
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Antes listada por: JF Diário, 08/10."
  },
  {
   "rua": "Rua Renato Cruz Frederico",
@@ -620,6 +621,160 @@ export const VIAS_INTERDITADAS: ViaInterditada[] = [
   "url": "https://jfdiario.com.br/quase-oito-meses-apos-as-chuvas-ruas-ainda-permanecem-interditadas-em-juiz-de-fora/",
   "data": "2026-10-08",
   "obs": ""
+ },
+ {
+  "rua": "Rua João Francisco Monteiro",
+  "bairro": "Santa Cecília",
+  "lat": -21.78115,
+  "lng": -43.35374,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Pretestato Silva",
+  "bairro": "Santa Cecília",
+  "lat": -21.77991,
+  "lng": -43.354,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Grafada \"Protestato\" no portal."
+ },
+ {
+  "rua": "Rua Bertha Halfeld Paleta",
+  "bairro": "Benfica",
+  "lat": -21.73214,
+  "lng": -43.39524,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Tenente Lucas Drumond",
+  "bairro": "Jardim Natal",
+  "lat": -21.73217,
+  "lng": -43.39863,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Grafada \"Ten. Lucas Drumont\" no portal."
+ },
+ {
+  "rua": "Rua Cosette de Alencar",
+  "bairro": "Morro da Glória",
+  "lat": -21.75027,
+  "lng": -43.35336,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Grafada \"Cossete\" no portal."
+ },
+ {
+  "rua": "Rua Bruno Barbosa",
+  "bairro": "Progresso",
+  "lat": -21.73265,
+  "lng": -43.34647,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Sabino Francisco de Barros",
+  "bairro": "Bandeirantes",
+  "lat": -21.72279,
+  "lng": -43.35668,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua José Antônio Mendes",
+  "bairro": "Bom Clima",
+  "lat": -21.72711,
+  "lng": -43.36143,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Aladim Silva",
+  "bairro": "Retiro",
+  "lat": -21.77752,
+  "lng": -43.29565,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Doutor Luiz Antônio Vieira Pena",
+  "bairro": "Mundo Novo",
+  "lat": -21.77917,
+  "lng": -43.35111,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Grafada \"Penna\" no portal."
+ },
+ {
+  "rua": "Rua Anhanguera",
+  "bairro": "Bom Pastor",
+  "lat": -21.77812,
+  "lng": -43.33673,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Luiz Fávero",
+  "bairro": "Linhares",
+  "lat": -21.73383,
+  "lng": -43.33481,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar."
+ },
+ {
+  "rua": "Rua Diva Garcia",
+  "bairro": "Linhares",
+  "lat": -21.72688,
+  "lng": -43.32287,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. Também citada pela Folha JF em 29/11 entre as vias com restrição."
+ },
+ {
+  "rua": "Avenida Brasil",
+  "bairro": "Mariano Procópio e outros trechos",
+  "lat": -21.74461,
+  "lng": -43.36133,
+  "status": "tempo_real",
+  "fonte": "PJF em Alerta (Waze)",
+  "url": "https://alerta.pjf.mg.gov.br/vias",
+  "data": "2026-12-06",
+  "obs": "Aparece no mapa em tempo real do portal da Prefeitura (dados do Waze, atualiza a cada 5 min). Lista de 06/12; pode mudar. O portal lista 5 trechos da avenida. O pino marca o centro dela, não os trechos."
  }
 ];
 export const VIAS_DESDE = "2026-02-23";

@@ -15,8 +15,8 @@ const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
 
-const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11" };
-const VIA_COR: Record<ViaInterditada["status"], string> = { confirmada: "#8f1d1d", segundo_fonte: "#8f1d1d", evacuada: "#8a6a1f", atingida: "#6b5a2e", nova: "#b3372c" };
+const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11", tempo_real: "Interditada agora, segundo o PJF em Alerta" };
+const VIA_COR: Record<ViaInterditada["status"], string> = { confirmada: "#8f1d1d", segundo_fonte: "#8f1d1d", evacuada: "#8a6a1f", atingida: "#6b5a2e", nova: "#b3372c", tempo_real: "#8f1d1d" };
 const fmtData = (iso: string) => iso.split("-").reverse().join("/");
 function viaPopup(v: ViaInterditada): HTMLElement {
   const el = document.createElement("div"); el.className = "via-popup";
@@ -24,7 +24,7 @@ function viaPopup(v: ViaInterditada): HTMLElement {
   add("small", `${v.status === "atingida" ? "⚠️" : "🚧"} ${VIA_LABEL[v.status]}`, "via-tag");
   add("strong", v.rua);
   add("p", `${v.bairro} · Juiz de Fora`);
-  if (v.status !== "nova") add("p", `Desde a chuva de fevereiro (${Math.max(1, Math.floor((Date.now() - Date.parse(VIAS_DESDE)) / 86400000))} dias).`);
+  if (v.status !== "nova" && v.status !== "tempo_real") add("p", `Desde a chuva de fevereiro (${Math.max(1, Math.floor((Date.now() - Date.parse(VIAS_DESDE)) / 86400000))} dias).`);
   if (v.obs) add("p", v.obs);
   const cite = document.createElement("p"); cite.className = "via-fonte";
   cite.append(document.createTextNode(`Fonte: `));
