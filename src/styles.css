@@ -229,3 +229,12 @@
 .radar-legend-items li small{display:none}
 .radar-legend-note{font-size:10.5px;line-height:1.3}
 }
+
+/* Ruas interditadas (pins permanentes) */
+.ajf .map-toggles{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.ajf .via-pin{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font-size:14px;border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.ajf .via-popup .via-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ffb4ab;margin-bottom:4px}
+.ajf .via-popup strong{display:block;font-size:14px}
+.ajf .via-popup p{margin:4px 0 0;line-height:1.4}
+.ajf .via-popup .via-fonte a{color:#70ccc7;text-decoration:underline}
+.ajf .via-popup .via-aprox{display:block;margin-top:6px;font-size:10px;color:#90a9b8}

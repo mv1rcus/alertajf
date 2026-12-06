@@ -5,6 +5,7 @@ import type { Ponto } from "@/lib/pontos";
 import type { RainViewerData } from "@/lib/rainviewer";
 import { temaNatalAtivo } from "@/lib/tema";
 import { estadoNoel, noelNoMapa, POLO_NORTE } from "@/lib/papaiNoel";
+import { VIAS_INTERDITADAS, VIAS_DESDE, type ViaInterditada } from "@/lib/viasInterditadas";
 import { countCommunityMediaView, reportMediaUrl, type ReportMedia } from "@/lib/reports";
 
 const icons = { alagamento: "🌊", interdicao: "🚧", deslizamento: "⛰", sem_luz: "💡", relato: "📍" };
@@ -13,10 +14,31 @@ const NOEL_SVG = (n: number) => `<svg viewBox="0 0 48 48" width="SZ" height="SZ"
 const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
-export default function RainMap({ pontos, showRadar, foco, onPick, selected, radarFrames, rv }: {
+
+const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11" };
+const VIA_COR: Record<ViaInterditada["status"], string> = { confirmada: "#8f1d1d", segundo_fonte: "#8f1d1d", evacuada: "#8a6a1f", atingida: "#6b5a2e", nova: "#b3372c" };
+const fmtData = (iso: string) => iso.split("-").reverse().join("/");
+function viaPopup(v: ViaInterditada): HTMLElement {
+  const el = document.createElement("div"); el.className = "via-popup";
+  const add = (tag: string, text: string, cls?: string) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; el.append(n); return n; };
+  add("small", `${v.status === "atingida" ? "⚠️" : "🚧"} ${VIA_LABEL[v.status]}`, "via-tag");
+  add("strong", v.rua);
+  add("p", `${v.bairro} · Juiz de Fora`);
+  if (v.status !== "nova") add("p", `Desde a chuva de fevereiro (${Math.max(1, Math.floor((Date.now() - Date.parse(VIAS_DESDE)) / 86400000))} dias).`);
+  if (v.obs) add("p", v.obs);
+  const cite = document.createElement("p"); cite.className = "via-fonte";
+  cite.append(document.createTextNode(`Fonte: `));
+  const a = document.createElement("a"); a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = `${v.fonte}, ${fmtData(v.data)}`; cite.append(a);
+  if (v.status === "segundo_fonte") cite.append(document.createTextNode(". Não reconfirmada depois."));
+  el.append(cite);
+  add("small", "Posição aproximada (centro da rua).", "via-aprox");
+  return el;
+}
+
+export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv }: {
   radarFrames?: { time: string; url: string; bbox: number[] }[] | undefined; radarStatus?: string | undefined;
   rv?: RainViewerData | null | undefined;
-  pontos: Ponto[]; showRadar: boolean; foco: Ponto | null;
+  pontos: Ponto[]; showRadar: boolean; showVias?: boolean | undefined; foco: Ponto | null;
   onPick?: ((lat: number, lng: number) => void) | undefined;
   selected?: { lat: number; lng: number } | null;
 }) {
@@ -194,6 +216,17 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
     if (selectedLayer.current) { group.removeLayer(selectedLayer.current); selectedLayer.current = null; }
     if (selected) selectedLayer.current = L.circleMarker([selected.lat, selected.lng], { color: "#127e86", fillColor: "#127e86", fillOpacity: .3, radius: 13 }).bindTooltip("Local selecionado").addTo(group);
   }, [pontos, selected]);
+  // Ruas interditadas desde a chuva de fevereiro: pins permanentes, separados dos relatos (que somem em 5h).
+  const vias = useRef<L.LayerGroup | null>(null);
+  useEffect(() => {
+    const m = map.current; if (!m || !showVias) return;
+    const g = L.layerGroup().addTo(m); vias.current = g;
+    VIAS_INTERDITADAS.forEach(v => {
+      const icon = L.divIcon({ className: "", html: `<div class="via-pin" style="background:${VIA_COR[v.status]}">🚧</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+      L.marker([v.lat, v.lng], { icon, zIndexOffset: -100, title: v.rua, alt: `Via interditada: ${v.rua}` }).bindPopup(viaPopup(v), { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) }).addTo(g);
+    });
+    return () => { g.remove(); vias.current = null; };
+  }, [showVias]);
   useEffect(() => {
     const m = map.current; if (!m || !onPick) return;
     const click = (e: L.LeafletMouseEvent) => onPick(e.latlng.lat, e.latlng.lng);
