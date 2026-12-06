@@ -10,7 +10,7 @@ import { countCommunityMediaView, reportMediaUrl, type ReportMedia } from "@/lib
 const icons = { alagamento: "🌊", interdicao: "🚧", deslizamento: "⛰", sem_luz: "💡", relato: "📍" };
 const colors = { alagamento: "#137eac", interdicao: "#bc5234", deslizamento: "#a0742a", sem_luz: "#6b5bb5", relato: "#127e86" };
 const NOEL_SVG = (n: number) => `<svg viewBox="0 0 48 48" width="SZ" height="SZ"><path d="M8 26c1 14 7 20 16 20s15-6 16-20z" fill="#e9eef5" stroke="#8b97a6" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="24" cy="27" rx="10.5" ry="8" fill="#f6d3b3"/><path d="M8 25c0-12 8-19 18-19 4 0 7 2 9 4-3 0-4 2-3 4 3 2 5 6 5 11z" fill="#d62d2d"/><rect x="7" y="21" width="34" height="6" rx="3" fill="#fff" stroke="#8b97a6" stroke-width="1.2"/><circle cx="38" cy="9" r="4" fill="#fff" stroke="#8b97a6" stroke-width="1.2"/><circle cx="19.5" cy="28" r="1.7" fill="#222"/><circle cx="28.5" cy="28" r="1.7" fill="#222"/><circle cx="24" cy="31" r="2.4" fill="#e57373"/><path d="M13 35c3-4 8-3 11-1 3-2 8-3 11 1-3 3-8 3-11 1-3 2-8 2-11-1z" fill="#fff" stroke="#8b97a6" stroke-width="1.2" stroke-linejoin="round"/></svg>`.replace(/SZ/g, String(n));
-const SITE = "https://alertajf.vercel.app";
+const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
 export default function RainMap({ pontos, showRadar, foco, onPick, selected, radarFrames, rv }: {
@@ -159,7 +159,7 @@ export default function RainMap({ pontos, showRadar, foco, onPick, selected, rad
         box.append(views);
         popup.append(box);
       }
-      const shareText = `${p.nome}: ${p.descricao}. Compartilhado pelo Alerta JF, projeto independente: ${SITE}/#ocorrencias`;
+      const shareText = `${p.nome}: ${p.descricao}. Compartilhado pelo ChuvaJF, projeto independente: ${SITE}/#ocorrencias`;
       const share = document.createElement("a");
       share.className = "popup-share";
       share.textContent = "Compartilhar no WhatsApp";

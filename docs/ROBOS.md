@@ -1,4 +1,4 @@
-# Robôs de varredura do AlertaJF
+# Robôs de varredura do ChuvaJF
 
 Quatro robôs (GitHub Actions + Supabase + Gemini grátis) alimentam o mapa de relatos sozinhos, sem depender de ninguém ligado.
 

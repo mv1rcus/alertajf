@@ -1,4 +1,4 @@
--- AlertaJF: liga a mídia enviada pelo Marcus (Instagram @jfdepressao/@jfdepressao02) aos pinos de 22/11.
+-- ChuvaJF: liga a mídia enviada pelo Marcus (Instagram @jfdepressao/@jfdepressao02) aos pinos de 22/11.
 -- Rodar DEPOIS de RELATOS-MIDIA.sql e depois do upload dos arquivos ao bucket relatos-midia.
 begin;
 update ajf_private.reports set media='[{"path":"r/padre-cafe.mp4","kind":"video","credit":"@jfdepressao (Instagram)"}]'::jsonb where id='0b364246-16bf-4e8d-a157-0cf0916ea6cb';

@@ -21,9 +21,9 @@ describe("InstallApp", () => {
     const prompt = vi.fn(async () => {});
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt });
     act(() => { window.dispatchEvent(event); });
-    await act(async () => { fireEvent.click(screen.getByRole("button", {name:"Instalar Alerta JF"})); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", {name:"Instalar ChuvaJF"})); });
     expect(prompt).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("button", {name:"Instalar Alerta JF"})).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name:"Instalar ChuvaJF"})).not.toBeInTheDocument();
     act(() => { window.dispatchEvent(new Event("appinstalled")); });
     expect(screen.queryByText("Adicionar à tela inicial")).not.toBeInTheDocument();
   });

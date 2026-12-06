@@ -1,4 +1,4 @@
--- AlertaJF: foto/vídeo opcional nos relatos da comunidade.
+-- ChuvaJF: foto/vídeo opcional nos relatos da comunidade.
 -- Aplicar uma vez no projeto dedicado alertajf (SQL Editor do Supabase). Pode rodar de novo sem efeito colateral.
 begin;
 

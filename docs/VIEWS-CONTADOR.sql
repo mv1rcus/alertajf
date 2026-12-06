@@ -1,4 +1,4 @@
--- AlertaJF: contador de visualizações da mídia do pino (foto/vídeo).
+-- ChuvaJF: contador de visualizações da mídia do pino (foto/vídeo).
 -- Aplicar uma vez no projeto dedicado alertajf (SQL Editor do Supabase). Pode rodar de novo sem efeito colateral.
 -- "Visualização" = 1 por sessão por relato: conta quando a pessoa dá play no vídeo ou abre o pino com foto.
 begin;

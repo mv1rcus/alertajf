@@ -1,6 +1,6 @@
 {
-  "name": "Alerta JF | Chuva e relatos em Juiz de Fora",
-  "short_name": "Alerta JF",
+  "name": "ChuvaJF | Chuva e relatos em Juiz de Fora",
+  "short_name": "ChuvaJF",
   "description": "Radar de chuva, nível do Rio Paraibuna e relatos da comunidade em Juiz de Fora.",
   "id": "/",
   "start_url": "/",

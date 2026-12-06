@@ -1,10 +1,10 @@
-# Guia de operação do AlertaJF
+# Guia de operação do ChuvaJF
 
 Documento de referência para manutenção humana. Descreve a arquitetura e práticas observadas no projeto; detalhes operacionais podem mudar e devem ser confirmados nas configurações e serviços atuais antes de uma manutenção. Este arquivo não substitui revisão, aprovação ou autorização para alterações.
 
 ## 1. Projeto
 
-O AlertaJF é um site independente de alertas de chuva, alagamentos e deslizamentos em Juiz de Fora: https://alertajf.vercel.app. O repositório público é `mv1rcus/alertajf`; o projeto usa Vercel, Supabase e workflows do GitHub Actions.
+O ChuvaJF é um site independente de alertas de chuva, alagamentos e deslizamentos em Juiz de Fora: https://chuvajf.vercel.app. O repositório público é `mv1rcus/alertajf`; o projeto usa Vercel, Supabase e workflows do GitHub Actions.
 
 ## 2. Comportamento do mapa
 

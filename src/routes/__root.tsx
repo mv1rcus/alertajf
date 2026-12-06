@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Alerta JF" },
+      { title: "ChuvaJF" },
       { name: "description", content: "Monitoramento de chuvas em Juiz de Fora" },
-      { name: "author", content: "Alerta JF" },
-      { property: "og:title", content: "Alerta JF" },
+      { name: "author", content: "ChuvaJF" },
+      { property: "og:title", content: "ChuvaJF" },
       { property: "og:description", content: "Monitoramento de chuvas em Juiz de Fora" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
