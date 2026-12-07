@@ -20,7 +20,9 @@ async function buscarVento(): Promise<Vento> {
   const inicio = String(c.time).slice(0, 13) + ":00";
   const horas: Hora[] = [];
   for (let i = 0; i < tempos.length && horas.length < 12; i++) {
-    if (tempos[i] > inicio && Number.isFinite(rajs[i])) horas.push({ h: tempos[i].slice(11, 13), raj: rajs[i] });
+    const tempo = tempos[i];
+    const raj = rajs[i];
+    if (tempo && tempo > inicio && typeof raj === "number" && Number.isFinite(raj)) horas.push({ h: tempo.slice(11, 13), raj });
   }
   return { vel: c.wind_speed_10m, raj: c.wind_gusts_10m, dir: c.wind_direction_10m, agora: String(c.time), horas };
 }
@@ -95,7 +97,7 @@ export function VentoCard() {
       )}
       <small className="mm-src">
         {ok
-          ? `Rajada máx. por hora, ${v.horas[0].h}h a ${v.horas[v.horas.length - 1].h}h · modelo Open-Meteo ${v.agora.slice(11, 16)} · atualiza a cada 15 min · não é sensor de rua`
+          ? `Rajada máx. por hora, ${v.horas[0]?.h ?? "—"}h a ${v.horas.at(-1)?.h ?? "—"}h · modelo Open-Meteo ${v.agora.slice(11, 16)} · atualiza a cada 15 min · não é sensor de rua`
           : "Consultando o Open-Meteo…"}
       </small>
       <details>

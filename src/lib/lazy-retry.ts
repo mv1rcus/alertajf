@@ -5,7 +5,7 @@ import { lazy, type ComponentType } from "react";
 // do import() derruba a página inteira no error boundary. Aqui recarregamos a
 // página uma única vez por chunk; se mesmo assim falhar, o erro sobe para o
 // boundary local do componente em vez de derrubar o app.
-export function lazyWithRetry<T extends ComponentType<never>>(
+export function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
 ) {
   return lazy(async () => {
