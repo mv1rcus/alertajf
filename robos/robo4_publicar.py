@@ -11,10 +11,16 @@ def limpar(txt):
     return html.unescape(str(txt or "")).replace("<", "").replace(">", "")
 
 
-def descricao(it, a):
+def descricao(it, a, limite=600):
+    """O banco só aceita descrição de 10 a 600 caracteres (reports_description_check). Corta o texto da análise e mantém fonte, link e aviso inteiros."""
     fonte = limpar(it["autor"]) + (" (Instagram)" if it["origem"] == "instagram" else "")
     aprox = " Local aproximado: rua certa, trecho exato incerto." if a.get("_aproximado") else ""
-    return limpar(f'{limpar(a["descricao"]).strip()}{aprox} Fonte: {fonte}. Post original: {it["url"]} {AVISO}')[:900]
+    cauda = limpar(f'{aprox} Fonte: {fonte}. Post original: {it["url"]} {AVISO}')
+    texto = limpar(a["descricao"]).strip()
+    espaco = max(limite - len(cauda) - 1, 0)
+    if len(texto) > espaco:
+        texto = texto[:max(espaco - 1, 0)].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+    return (texto + cauda)[:limite]
 
 
 def conferir_video(path):
@@ -119,7 +125,14 @@ def main():
                     raise RuntimeError("vídeo não é H.264/AAC ou não abre; não publicado")
             payload = {"street": limpar(rua), "neighborhood": limpar(bairro), "kind": tipo,
                        "description": descricao(it, a), "lat": lat, "lng": lon, "observed_at": a["ocorrido_em"], "request_id": str(it["request_id"]), "media": midia}
-            rid = c.http("POST", f"{c.SUPABASE_URL}/rest/v1/rpc/ajf_submit_robo", {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}"}, {"payload": payload})
+            try:
+                rid = c.http("POST", f"{c.SUPABASE_URL}/rest/v1/rpc/ajf_submit_robo", {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}"}, {"payload": payload})
+            except Exception as e1:
+                if "reports_description_check" not in str(e1):
+                    raise
+                print("descrição recusada pelo banco, tentando de novo mais curta:", it["post_id"])  # uma segunda tentativa com 300 caracteres
+                payload["description"] = descricao(it, a, 300)
+                rid = c.http("POST", f"{c.SUPABASE_URL}/rest/v1/rpc/ajf_submit_robo", {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}"}, {"payload": payload})
             c.fila_atualizar(it["id"], estado="publicado", motivo=f"id={rid}")  # marca na hora: nunca republica o mesmo item
             if not any(r.get("id") == rid for r in publicados_agora()):
                 raise RuntimeError(f"enviado (id={rid}) mas não apareceu na lista pública")
