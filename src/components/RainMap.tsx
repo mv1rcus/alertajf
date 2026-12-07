@@ -15,7 +15,7 @@ const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
 
-const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11", tempo_real: "Interditada agora, segundo o PJF em Alerta" };
+const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11", tempo_real: "Constava como interditada em 06/12, segundo PJF em Alerta" };
 const VIA_COR: Record<ViaInterditada["status"], string> = { confirmada: "#8f1d1d", segundo_fonte: "#8f1d1d", evacuada: "#8a6a1f", atingida: "#6b5a2e", nova: "#b3372c", tempo_real: "#8f1d1d" };
 const fmtData = (iso: string) => iso.split("-").reverse().join("/");
 function viaPopup(v: ViaInterditada): HTMLElement {
@@ -25,6 +25,10 @@ function viaPopup(v: ViaInterditada): HTMLElement {
   add("strong", v.rua);
   add("p", `${v.bairro} · Juiz de Fora`);
   if (v.status !== "nova" && v.status !== "tempo_real") add("p", `Desde a chuva de fevereiro (${Math.max(1, Math.floor((Date.now() - Date.parse(VIAS_DESDE)) / 86400000))} dias).`);
+  if (v.status === "tempo_real") {
+    const atual = document.createElement("a"); atual.href = "https://alerta.pjf.mg.gov.br/vias"; atual.target = "_blank"; atual.rel = "noopener noreferrer"; atual.textContent = "Ver situação atual";
+    const link = document.createElement("p"); link.append(atual); el.append(link);
+  }
   if (v.obs) add("p", v.obs);
   const cite = document.createElement("p"); cite.className = "via-fonte";
   cite.append(document.createTextNode(`Fonte: `));
@@ -291,4 +295,4 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   const currentForecast = source === "rainviewer" && current ? Boolean((current as { forecast?: boolean }).forecast) : false;
   const hasForecast = source === "rainviewer" && !!rvFrames?.some(f => f.forecast);
   return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : "AO VIVO"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
-               }
+}
