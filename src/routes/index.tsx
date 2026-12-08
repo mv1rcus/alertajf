@@ -375,4 +375,46 @@ html{scroll-behavior:smooth}.ajf .dark-base{filter:invert(1) hue-rotate(180deg) 
 .ajf .hero-cta-main{background:rgba(43,167,160,.18);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border:1px solid rgba(112,204,199,.4);color:#9de3de!important}.ajf .hero-cta-sec{background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);border-color:rgba(255,255,255,.14);color:#c4dde6}.ajf .verdict{background:rgba(255,255,255,.05);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.11);border-radius:14px}
 
 .ajf .legal{margin:-14px 0 34px;font-size:10px;line-height:1.7;color:#8da7b8}.ajf .legal>summary{cursor:pointer;color:#70ccc7;font-weight:600;font-size:10px;list-style:none}.ajf .legal>summary::-webkit-details-marker{display:none}.ajf .legal>summary::before{content:"+ ";color:#8da7b8}.ajf .legal[open]>summary::before{content:"− "}.ajf .legal p{max-width:640px;margin:8px 0 0;color:#8da7b8}.ajf .legal b{color:#b9d3dd;font-weight:600}
+
+/* regras do radar para todas as larguras (antes só valiam no celular) */
+.ajf .rc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ajf .rc-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;background:rgba(43,167,160,.16);color:#7fe3dc}
+.ajf .rc-badge i{width:8px;height:8px;border-radius:50%;background:#2ee6a6;box-shadow:0 0 0 0 rgba(46,230,166,.6);animation:rcpulse 2s infinite}
+.ajf .rc-anim{background:rgba(255,210,0,.14);color:#ffd84d}.ajf .rc-anim i{background:#ffd200;animation:none}
+@keyframes rcpulse{70%{box-shadow:0 0 0 7px rgba(46,230,166,0)}100%{box-shadow:0 0 0 0 rgba(46,230,166,0)}}
+@media(prefers-reduced-motion:reduce){.ajf .rc-badge i{animation:none}}
+.ajf .rc-src{font-size:12px;opacity:.7}
+.ajf .rc-time{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.ajf .rc-time b{font-size:22px;letter-spacing:.01em}.ajf .rc-time small{font-size:12px;opacity:.75}
+.ajf .rc-play{justify-self:start;min-height:40px;padding:9px 16px;border:1px solid #2f7f86;border-radius:999px;background:#12333a;color:#bff1ee;font-weight:700;font-size:13px;cursor:pointer}
+.ajf .rc-play:active{transform:scale(.98)}
+.ajf .rc-note{margin:0;font-size:12px;line-height:1.45;opacity:.7}
+.ajf p.map-caption{display:flex;gap:10px;align-items:flex-start;margin:10px 14px 14px;padding:12px 14px;border-radius:12px;background:rgba(240,122,0,.1);border:1px solid rgba(240,122,0,.35);color:#f4dcc0;font-size:13px;line-height:1.45}
+.ajf p.map-caption b{color:#ffd9a8}.ajf .mc-ico{flex:none;font-size:16px;line-height:1.3;color:#f5a54a}
+.ajf .map-card .map-heading{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px 12px}
+.ajf .map-card .map-heading>b{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.2;white-space:nowrap}
+.ajf .map-toggles{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:start}
+.ajf .map-toggles .radar-toggle,.ajf .map-toggles>a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.2;text-decoration:none;white-space:nowrap;color:#d8f3f0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.ajf .map-toggles .radar-toggle input{margin:0;width:15px;height:15px;accent-color:#2ba7a0}
+.ajf .map-toggles>a{order:3;color:#7fe3da}
+@media(max-width:520px){.ajf .map-toggles{grid-template-columns:1fr 1fr}.ajf .map-toggles>a{grid-column:1 / -1}}
+.ajf .rain-map-layout .radar-legend{margin:0;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0;background:rgba(255,255,255,.03);padding:12px 16px;gap:8px}
+.ajf .rain-map-layout .radar-legend-head{display:flex;align-items:baseline;justify-content:space-between}
+.ajf .rain-map-layout .radar-legend-head span{display:inline;font-size:11px}
+.ajf .rain-map-layout .radar-legend-head b{font-size:11px;letter-spacing:.1em}
+.ajf .rain-map-layout .radar-legend-bar{height:6px;border-radius:3px}
+.ajf .rain-map-layout .radar-legend-items{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
+.ajf .rain-map-layout .radar-legend-items li{font-size:12px;gap:6px}
+.ajf .rain-map-layout .radar-legend-items li>i{width:9px;height:9px;border-radius:50%}
+.ajf .rain-map-layout .radar-legend-note{font-size:11px;opacity:.55}
+.ajf .rain-map-layout .radar-caption-outside{grid-template-columns:1fr auto;align-items:center;gap:8px 12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.ajf .radar-caption-outside .rc-top{grid-column:1 / -1}
+.ajf .radar-caption-outside .rc-time b{font-size:24px;line-height:1}
+.ajf .radar-caption-outside .rc-time small{flex-basis:100%;font-size:11.5px}
+.ajf .radar-caption-outside .rc-play{justify-self:end;min-height:38px;padding:7px 14px;font-size:12.5px;white-space:nowrap}
+.ajf .radar-caption-outside .rc-note{grid-column:1 / -1}
+.ajf p.map-caption{margin:0;padding:12px 16px;border-radius:0 0 14px 14px;border-width:1px 0 0;background:rgba(240,122,0,.08);border-color:rgba(240,122,0,.3);font-size:12.5px}
+.ajf .rain-map-canvas .noel-faixa{left:10px;right:68px;bottom:30px;min-height:44px;display:flex;align-items:center;font-size:11.5px;line-height:1.3;padding:5px 10px;border-radius:12px}
+.ajf .rain-map-canvas .noel-botao{width:44px;height:44px;right:12px;bottom:30px}
+.ajf .rain-map-canvas .noel-botao svg{width:30px;height:30px}
 `;
