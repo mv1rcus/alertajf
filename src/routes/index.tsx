@@ -17,7 +17,7 @@ import { lazyWithRetry } from "@/lib/lazy-retry";
 import { riverReadingAge, riverReadingStale } from "@/lib/river-freshness";
 import { InstallApp } from "@/components/InstallApp";
 import { MapBoundary } from "@/components/MapBoundary";
-import { NatalTema, GorroNatal, natalCss, temaNatalAtivo } from "@/components/NatalTema"; // NATAL
+import { NatalTema, NatalLuzes, GorroNatal, natalCss, temaNatalAtivo } from "@/components/NatalTema"; // NATAL
 
 const RainMap = lazyWithRetry(() => import("@/components/RainMap"));
 export const Route = createFileRoute("/")({ head: () => ({ meta: [
@@ -253,7 +253,7 @@ function Index() {
   return <div className={natal ? "ajf natal" : "ajf"}>
     <style>{styles}{natal ? natalCss : ""}</style>{natal && <NatalTema />}
     <a className="skip" href="#main">Pular para o conteúdo</a>
-    <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/>{natal && <GorroNatal />}</span>Chuva<span>JF</span><small>JUIZ DE FORA · MG</small></a><nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
+    <header className="top"><a href="/" className="brand"><span className="brand-icon"><CloudRain size={24}/>{natal && <GorroNatal />}</span>Chuva<span>JF</span><small>JUIZ DE FORA · MG</small></a>{natal && <NatalLuzes />}<nav><a href="#previsao">Previsão</a><a href="#ocorrencias">Ruas e relatos</a><a href="tel:199" className="emergency">Emergência <b>199</b><ArrowUpRight size={15}/></a></nav></header>
     <main id="main">
       {bannerChuva && <div className="banner-chuva" role="alert"><CloudRain size={20}/><div><b>Chuva forte em Juiz de Fora</b><p>{bannerTexto ? `${bannerTexto}. ` : "Chuva intensa detectada agora pelas estações da cidade. "}Evite áreas de alagamento e não atravesse enxurrada. Em perigo, ligue <a href="tel:199">199</a>. <a href="#ocorrencias">Ver o mapa</a></p></div></div>}
       <div className="eyebrow">PAINEL AMBIENTAL · JUIZ DE FORA / MG</div>
@@ -415,7 +415,7 @@ html{scroll-behavior:smooth}.ajf .dark-base{filter:invert(1) hue-rotate(180deg) 
 .ajf .radar-caption-outside .rc-play{justify-self:end;min-height:38px;padding:7px 14px;font-size:12.5px;white-space:nowrap}
 .ajf .radar-caption-outside .rc-note{grid-column:1 / -1}
 .ajf p.map-caption{margin:0;padding:12px 16px;border-radius:0 0 14px 14px;border-width:1px 0 0;background:rgba(240,122,0,.08);border-color:rgba(240,122,0,.3);font-size:12.5px}
-.ajf .rain-map-canvas .noel-faixa{left:10px;right:68px;bottom:30px;min-height:44px;display:flex;align-items:center;font-size:11.5px;line-height:1.3;padding:5px 10px;border-radius:12px}
+.ajf .rain-map-canvas .noel-faixa{left:10px;right:68px;bottom:30px;min-height:0;display:flex;align-items:center;font-size:10px;line-height:1.25;padding:4px 7px;border-radius:10px}
 .ajf .rain-map-canvas .noel-botao{width:44px;height:44px;right:12px;bottom:30px}
 .ajf .rain-map-canvas .noel-botao svg{width:30px;height:30px}
 `;
