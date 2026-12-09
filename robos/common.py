@@ -438,12 +438,34 @@ def _nominatim(q, limit=1):
          + f"&viewbox={JF_BBOX[2]},{JF_BBOX[1]},{JF_BBOX[3]},{JF_BBOX[0]}&bounded=1&q=" + urllib.parse.quote(q))
     time.sleep(1.1)  # política de uso: 1 requisição por segundo
     r = http("GET", u) or []
-    return [(float(x["lat"]), float(x["lon"])) for x in r if ponto_em_jf(float(x["lat"]), float(x["lon"]))]
+    # Quando não acha a rua, o Nominatim devolve a CIDADE (centroide) como se fosse resultado:
+    # esse ponto genérico virava pin errado no centro (bug dos pins da MG-353, 08/dez). Nunca aceitar.
+    GENERICO = {"city", "town", "municipality", "village", "state", "county", "administrative"}
+    out = []
+    for x in r:
+        tipo = (x.get("addresstype") or x.get("type") or "").lower()
+        if tipo in GENERICO or (x.get("class") or "") == "boundary":
+            print("nominatim devolveu lugar genérico (%s) para %r; ignorando" % (tipo or x.get("class"), q))
+            continue
+        try:
+            la, lo = float(x["lat"]), float(x["lon"])
+        except Exception:
+            continue
+        if ponto_em_jf(la, lo):
+            out.append((la, lo))
+    return out
+
+
+RODOVIA_RE = re.compile(r"^(rod\.?\s*)?(mg|br|amg|lmg)\s*-\s*\d{2,3}\b", re.I)
 
 
 def geocodificar_info(rua, bairro, referencia=""):
     """{lat, lon, bairro, aproximado} ou None. Prioriza ponto de referência/bairro citado; rua sem nada disso
     é a rua certa com trecho incerto (aproximado=True), nunca um ponto exato inventado."""
+    if rua and RODOVIA_RE.match(rua.strip()) and not referencia:
+        # Rodovia (MG-353 etc.) sem km/ponte/trecho citado: qualquer ponto seria inventado. Não publica.
+        print("geocodificar: rodovia sem referência de trecho, sem pin:", rua)
+        return None
     b_norm = _norm(bairro or "")
     centro = next((b for b in _bairros() if _norm(b["nome"]) == b_norm), None)
     nome_b = centro["nome"] if centro else (bairro or "Juiz de Fora")
