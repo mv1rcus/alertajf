@@ -71,9 +71,11 @@ def retirar_do_ar():
         return
     for rid in ids:
         try:
-            h = {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}", "Prefer": "return=representation"}  # schema public: os headers de schema ajf_private davam 406 (Supabase expõe só public/graphql_public)
-            r = c.http("PATCH", f"{c.SUPABASE_URL}/rest/v1/reports?id=eq.{rid}", h, {"withdrawn": True})
-            print("retirado do ar:", rid, "linhas:", len(r or []))
+            # PATCH direto na tabela não existe: ajf_private não é exposto pelo PostgREST (404). A retirada
+            # vai pela RPC public.ajf_retirar (security definer, só service_role) — ver docs/RETIRAR.sql.
+            h = {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}"}
+            ok = c.http("POST", f"{c.SUPABASE_URL}/rest/v1/rpc/ajf_retirar", h, {"pin": rid})
+            print("retirado do ar:", rid, "ok:", bool(ok))
         except Exception as e:
             print("FALHOU ao retirar", rid, e)
 

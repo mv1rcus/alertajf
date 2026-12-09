@@ -433,7 +433,7 @@ def ponto_em_jf(lat, lon):
     return dentro
 
 
-def _nominatim(q, limit=1):
+def _nominatim(q, limit=1, rua_citada=False):
     u = ("https://nominatim.openstreetmap.org/search?format=json&limit=%d&countrycodes=br" % limit
          + f"&viewbox={JF_BBOX[2]},{JF_BBOX[1]},{JF_BBOX[3]},{JF_BBOX[0]}&bounded=1&q=" + urllib.parse.quote(q))
     time.sleep(1.1)  # política de uso: 1 requisição por segundo
@@ -441,10 +441,13 @@ def _nominatim(q, limit=1):
     # Quando não acha a rua, o Nominatim devolve a CIDADE (centroide) como se fosse resultado:
     # esse ponto genérico virava pin errado no centro (bug dos pins da MG-353, 08/dez). Nunca aceitar.
     GENERICO = {"city", "town", "municipality", "village", "state", "county", "administrative"}
+    # Quando a pergunta cita uma RUA, centroide de bairro/distrito também é estimativa (a rua existe
+    # em outro ponto): só vale logradouro/endereço real. Sem rua citada, bairro é resposta legítima.
+    BAIRRO = {"suburb", "neighbourhood", "quarter", "city_district", "district", "hamlet", "locality"}
     out = []
     for x in r:
         tipo = (x.get("addresstype") or x.get("type") or "").lower()
-        if tipo in GENERICO or (x.get("class") or "") == "boundary":
+        if tipo in GENERICO or (rua_citada and tipo in BAIRRO) or (x.get("class") or "") == "boundary":
             print("nominatim devolveu lugar genérico (%s) para %r; ignorando" % (tipo or x.get("class"), q))
             continue
         try:
@@ -479,15 +482,18 @@ def geocodificar_info(rua, bairro, referencia=""):
     if bairro and not centro:  # bairro fora da lista fixa: geocodifica o próprio bairro (ponto aproximado, nunca inventado)
         consultas.append(([bairro], True))
     for partes, aprox in consultas:
+        rua_citada = bool(rua) and rua in partes
         q = ", ".join(x for x in partes + ["Juiz de Fora", "MG", "Brasil"] if x)
         try:
-            pts = _nominatim(q)
+            pts = _nominatim(q, rua_citada=rua_citada)
         except Exception as e:
             print("nominatim falhou:", e)
             continue
         if pts:
             return {"lat": pts[0][0], "lon": pts[0][1], "bairro": nome_b, "aproximado": aprox}
-    if centro:
+    # Centroide fixo do bairro só quando NENHUMA rua foi citada (o pin representa o bairro, lugar real).
+    # Rua citada e não encontrada: qualquer ponto seria estimativa (regra do Marcus: só lugar real).
+    if centro and not rua:
         return {"lat": centro["lat"], "lon": centro["lon"], "bairro": centro["nome"], "aproximado": True}
     return None
 
