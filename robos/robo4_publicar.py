@@ -71,7 +71,7 @@ def retirar_do_ar():
         return
     for rid in ids:
         try:
-            h = {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}", "Accept-Profile": "ajf_private", "Content-Profile": "ajf_private", "Prefer": "return=representation"}
+            h = {"apikey": c.SERVICE_KEY, "Authorization": f"Bearer {c.SERVICE_KEY}", "Prefer": "return=representation"}  # schema public: os headers de schema ajf_private davam 406 (Supabase expõe só public/graphql_public)
             r = c.http("PATCH", f"{c.SUPABASE_URL}/rest/v1/reports?id=eq.{rid}", h, {"withdrawn": True})
             print("retirado do ar:", rid, "linhas:", len(r or []))
         except Exception as e:
