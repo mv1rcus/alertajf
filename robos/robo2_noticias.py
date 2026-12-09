@@ -53,7 +53,9 @@ def imagem_do_item(i):
 
 def feed_local(nome, url):
     """RSS direto de veículo local (grátis, sem login). Só entram itens com palavra de chuva; G1 só se citar Juiz de Fora."""
-    root = ET.fromstring(c.http("GET", url, raw=True))
+    # Feed local fora do ar não pode travar a rodada: 1 tentativa, timeout curto (era 3×~90s por feed,
+    # o que deixava a varredura em ~9 min — Marcus, 09/dez). Falhou, pula; o Google Notícias cobre.
+    root = ET.fromstring(c.http("GET", url, raw=True, timeout=12, tentativas=1))
     for i in root.iter("item"):
         titulo = i.findtext("title") or ""
         resumo = re.sub(r"<[^>]+>", " ", i.findtext("description") or "")
