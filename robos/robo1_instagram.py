@@ -934,9 +934,11 @@ def main_stories(cfg):
                 return 0
         if time.time() - u.get("ultimo", 0) < intervalo * 60 - 60:
             return 0
-        if time.time() < u.get("pausa_ate", 0):
-            print("stories: serviço em pausa")
-            return 0
+        if u.get("pausa_ate", 0) > time.time() + 25 * 3600:
+            # pausa mais longa que o máximo previsto (24h): valor estranho no estado que travava a cadeia toda; zera e segue
+            c.log_robo("robo1_instagram", False, "Stories: pausa_ate fora do esperado (%.1f dias à frente), zerado pra destravar a cadeia" % ((u["pausa_ate"] - time.time()) / 86400))
+            u["pausa_ate"] = 0
+            _salvar_uso(uso)
         # herascrape primeiro (saldo pre-pago, ~10x mais barato que o Apify); Apify cobre se o hera falhar/pausar
         uh = uso.setdefault("stories_hera", {})
         if uh.get("dia") != dia:
@@ -971,7 +973,7 @@ def main_stories(cfg):
         if linhas is None:
             if u["dia_usado"] + len(perfis) > st.get("teto_dia", 60) or u["usado"] + len(perfis) > st.get("teto_mes", 800):
                 c.log_robo("robo1_instagram", True, "Stories: teto do Apify atingido (dia %d, mês %d), tenta a JoJ" % (u["dia_usado"], u["usado"]))
-            elif time.time() >= u.get("pausa_ate", 0) or True:
+            elif time.time() >= u.get("pausa_ate", 0):  # a pausa vale só pro Apify 1: os outros leitores da cadeia seguem tentando
                 u["ultimo"] = time.time()
                 u["usado"] += len(perfis)  # conta antes: se cair no meio, o gasto já está contado
                 u["dia_usado"] += len(perfis)
@@ -1929,9 +1931,11 @@ def main_stories(cfg):
                 return 0
         if time.time() - u.get("ultimo", 0) < intervalo * 60 - 60:
             return 0
-        if time.time() < u.get("pausa_ate", 0):
-            print("stories: serviço em pausa")
-            return 0
+        if u.get("pausa_ate", 0) > time.time() + 25 * 3600:
+            # pausa mais longa que o máximo previsto (24h): valor estranho no estado que travava a cadeia toda; zera e segue
+            c.log_robo("robo1_instagram", False, "Stories: pausa_ate fora do esperado (%.1f dias à frente), zerado pra destravar a cadeia" % ((u["pausa_ate"] - time.time()) / 86400))
+            u["pausa_ate"] = 0
+            _salvar_uso(uso)
         # herascrape primeiro (saldo pre-pago, ~10x mais barato que o Apify); Apify cobre se o hera falhar/pausar
         uh = uso.setdefault("stories_hera", {})
         if uh.get("dia") != dia:
@@ -1966,7 +1970,7 @@ def main_stories(cfg):
         if linhas is None:
             if u["dia_usado"] + len(perfis) > st.get("teto_dia", 60) or u["usado"] + len(perfis) > st.get("teto_mes", 800):
                 c.log_robo("robo1_instagram", True, "Stories: teto do Apify atingido (dia %d, mês %d), tenta a JoJ" % (u["dia_usado"], u["usado"]))
-            elif time.time() >= u.get("pausa_ate", 0) or True:
+            elif time.time() >= u.get("pausa_ate", 0):  # a pausa vale só pro Apify 1: os outros leitores da cadeia seguem tentando
                 u["ultimo"] = time.time()
                 u["usado"] += len(perfis)  # conta antes: se cair no meio, o gasto já está contado
                 u["dia_usado"] += len(perfis)
