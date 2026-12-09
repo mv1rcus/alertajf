@@ -513,7 +513,7 @@ def geocodificar_info(rua, bairro, referencia=""):
         consultas.append(([rua, bairro], not bairro))  # sem bairro nem referência: trecho incerto
     if rua and bairro:
         consultas.append(([rua], True))  # bairro desconhecido atrapalha o Nominatim: tenta só a rua
-    if bairro and not centro:  # bairro fora da lista fixa: geocodifica o próprio bairro (ponto aproximado, nunca inventado)
+    if bairro and not centro and not rua:  # bairro fora da lista fixa e SEM rua citada: geocodifica o próprio bairro (lugar real). Com rua citada, centroide de bairro é estimativa (bug do pin da Rua Maria Cândida Rezende no centroide de Filgueiras, 09/dez).
         consultas.append(([bairro], True))
     for partes, aprox in consultas:
         rua_citada = bool(rua) and rua in partes
@@ -524,12 +524,15 @@ def geocodificar_info(rua, bairro, referencia=""):
             print("nominatim falhou:", e)
             continue
         if pts:
-            return {"lat": pts[0][0], "lon": pts[0][1], "bairro": nome_b, "aproximado": aprox}
+            so_bairro = partes == [bairro]
+            rot = f" Local aproximado (bairro {nome_b})." if so_bairro else ""
+            return {"lat": pts[0][0], "lon": pts[0][1], "bairro": nome_b, "aproximado": aprox, "rotulo": rot}
     # Centroide fixo do bairro só quando NENHUMA rua foi citada (o pin representa o bairro, lugar real).
     # Rua citada e não encontrada: qualquer ponto seria estimativa (regra do Marcus: só lugar real).
     # Exceção: rodovia já retornou acima com ponto real da geometria.
     if centro and not rua:
-        return {"lat": centro["lat"], "lon": centro["lon"], "bairro": centro["nome"], "aproximado": True}
+        return {"lat": centro["lat"], "lon": centro["lon"], "bairro": centro["nome"], "aproximado": True,
+                "rotulo": f" Local aproximado (bairro {centro['nome']})."}
     return None
 
 
