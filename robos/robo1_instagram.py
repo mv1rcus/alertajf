@@ -474,9 +474,12 @@ def main_browser(cfg, perfis):
 SERV_USO = os.path.join(APP_DIR, "servicos_uso.json")
 
 
+USO_ESTADO_KEY = os.environ.get("USO_ESTADO_KEY", "robo1_uso")  # job de stories usa chave própria: posts e stories rodam em paralelo sem pisar nos contadores um do outro
+
+
 def _uso():
     """Contadores de cota: o banco manda (o cache do Actions zera quando o job falha); o arquivo é só reserva."""
-    v = c.estado_ler("robo1_uso")
+    v = c.estado_ler(USO_ESTADO_KEY)
     if isinstance(v, dict) and v:
         return v
     try:
@@ -488,7 +491,7 @@ def _uso():
 def _salvar_uso(u):
     os.makedirs(APP_DIR, exist_ok=True)
     json.dump(u, open(SERV_USO, "w"))
-    c.estado_gravar("robo1_uso", u)
+    c.estado_gravar(USO_ESTADO_KEY, u)
 
 
 def _post_json(url, headers, body=None, timeout=150):
@@ -1471,9 +1474,12 @@ def main_browser(cfg, perfis):
 SERV_USO = os.path.join(APP_DIR, "servicos_uso.json")
 
 
+USO_ESTADO_KEY = os.environ.get("USO_ESTADO_KEY", "robo1_uso")  # job de stories usa chave própria: posts e stories rodam em paralelo sem pisar nos contadores um do outro
+
+
 def _uso():
     """Contadores de cota: o banco manda (o cache do Actions zera quando o job falha); o arquivo é só reserva."""
-    v = c.estado_ler("robo1_uso")
+    v = c.estado_ler(USO_ESTADO_KEY)
     if isinstance(v, dict) and v:
         return v
     try:
@@ -1485,7 +1491,7 @@ def _uso():
 def _salvar_uso(u):
     os.makedirs(APP_DIR, exist_ok=True)
     json.dump(u, open(SERV_USO, "w"))
-    c.estado_gravar("robo1_uso", u)
+    c.estado_gravar(USO_ESTADO_KEY, u)
 
 
 def _post_json(url, headers, body=None, timeout=150):
@@ -2066,6 +2072,10 @@ def main_stories(cfg):
                 return 0
     limite = c.agora() - dt.timedelta(hours=c.JANELA_HORAS)
     lidos = novos = aprov = 0
+    # Teto de análises/OCR por rodada: rodada de storys roda no mesmo job dos posts; backlog grande (ex.: dias pausado)
+    # alongava o robô 1 por muitos minutos e atrasava post→pin. O que passar do teto é relido e analisado na próxima rodada.
+    max_analises = int(st.get("max_analises_rodada") or 12)
+    analise_na_rodada = 0
     _prio = list(st.get("rapidos") or [])  # perfis prioritários primeiro: se o orçamento de tempo acabar, só sobra cauda sem prioridade
     linhas = sorted(linhas, key=lambda r: (_prio.index(r.get("username")) if r.get("username") in _prio else 99))
     for r in linhas:
@@ -2089,6 +2099,10 @@ def main_stories(cfg):
                       publicado_em=quando.isoformat(), midia_url=(r.get("videoUrl") if video else (r.get("imageUrl") or r.get("mediaUrl"))) or r.get("mediaUrl"), eh_video=video)
             if c.ja_na_fila(it):
                 continue
+            if analise_na_rodada >= max_analises:
+                print("stories: teto de %d análises por rodada; o resto entra na próxima rodada" % max_analises)
+                break
+            analise_na_rodada += 1
             img = None
             if sem_texto:  # OCR: o Gemini lê o texto dentro da imagem (capa do vídeo, se for vídeo)
                 img = c.ocr_imagem(cfg, r.get("imageUrl") or r.get("mediaUrl"))
@@ -2137,11 +2151,21 @@ def main_stories(cfg):
 
 
 def main_servicos(cfg):
+    # ROBO1_MODO=posts pula stories (o job paralelo de stories cuida deles); =stories roda só stories;
+    # sem a variável mantém o comportamento antigo (posts + stories no mesmo processo).
+    modo = os.environ.get("ROBO1_MODO", "tudo")
+    if modo == "stories":
+        try:
+            main_stories(cfg)
+        except Exception as e:
+            print("stories falhou:", type(e).__name__, str(e)[:120])
+        return 0
     r = _main_posts(cfg)
-    try:
-        main_stories(cfg)
-    except Exception as e:
-        print("stories falhou:", type(e).__name__, str(e)[:120])
+    if modo == "tudo":
+        try:
+            main_stories(cfg)
+        except Exception as e:
+            print("stories falhou:", type(e).__name__, str(e)[:120])
     return r
 
 
