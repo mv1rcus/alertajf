@@ -513,6 +513,8 @@ def geocodificar_info(rua, bairro, referencia=""):
         consultas.append(([rua, bairro], not bairro))  # sem bairro nem referência: trecho incerto
     if rua and bairro:
         consultas.append(([rua], True))  # bairro desconhecido atrapalha o Nominatim: tenta só a rua
+    if referencia and not rua and bairro:
+        consultas.append(([referencia], False))  # idem para ponto de referência (restaurante, praça)
     if bairro and not centro and not rua:  # bairro fora da lista fixa e SEM rua citada: geocodifica o próprio bairro (lugar real). Com rua citada, centroide de bairro é estimativa (bug do pin da Rua Maria Cândida Rezende no centroide de Filgueiras, 09/dez).
         consultas.append(([bairro], True))
     for partes, aprox in consultas:
