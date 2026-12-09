@@ -14,7 +14,7 @@ def limpar(txt):
 def descricao(it, a, limite=600):
     """O banco só aceita descrição de 10 a 600 caracteres (reports_description_check). Corta o texto da análise e mantém fonte, link e aviso inteiros."""
     fonte = limpar(it["autor"]) + (" (Instagram)" if it["origem"] == "instagram" else "")
-    aprox = " Local aproximado: rua certa, trecho exato incerto." if a.get("_aproximado") else ""
+    aprox = (a.get("_rotulo") or " Local aproximado: rua certa, trecho exato incerto.") if a.get("_aproximado") else ""
     cauda = limpar(f'{aprox} Fonte: {fonte}. Post original: {it["url"]} {AVISO}')
     texto = limpar(a["descricao"]).strip()
     espaco = max(limite - len(cauda) - 1, 0)
@@ -107,6 +107,7 @@ def main():
             info = c.geocodificar_info(a.get("rua", ""), a.get("bairro", ""), a.get("referencia", ""))
             geo = (info["lat"], info["lon"], info["bairro"]) if info else None
             a["_aproximado"] = bool(info and info["aproximado"])
+            a["_rotulo"] = (info or {}).get("rotulo", "")
             if not geo:
                 print("descartado:", it["post_id"], "local não encontrado em JF", a.get("rua"), a.get("bairro"))
                 c.fila_atualizar(it["id"], estado="descartado", motivo="local não encontrado em JF")

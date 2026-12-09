@@ -459,15 +459,47 @@ def _nominatim(q, limit=1, rua_citada=False):
     return out
 
 
-RODOVIA_RE = re.compile(r"^(rod\.?\s*)?(mg|br|amg|lmg)\s*-\s*\d{2,3}\b", re.I)
+RODOVIA_RE = re.compile(r"^(rod\.?\s*)?(mg|br|amg|lmg)\s*-?\s*(\d{2,3})\b", re.I)
+
+
+def _rodovias():
+    """Ponto real na geometria de cada rodovia dentro de JF (robos/rodovias.json, gerado do OSM)."""
+    try:
+        return json.load(open(os.path.join(AQUI, "rodovias.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _ref_rodovia(rua):
+    """'MG 353'/'Rod. MG-353' -> 'MG-353'; None se não for rodovia."""
+    m = RODOVIA_RE.match((rua or "").strip())
+    return (m.group(2).upper() + "-" + m.group(3)) if m else None
 
 
 def geocodificar_info(rua, bairro, referencia=""):
     """{lat, lon, bairro, aproximado} ou None. Prioriza ponto de referência/bairro citado; rua sem nada disso
     é a rua certa com trecho incerto (aproximado=True), nunca um ponto exato inventado."""
-    if rua and RODOVIA_RE.match(rua.strip()) and not referencia:
-        # Rodovia (MG-353 etc.) sem km/ponte/trecho citado: qualquer ponto seria inventado. Não publica.
-        print("geocodificar: rodovia sem referência de trecho, sem pin:", rua)
+    ref = _ref_rodovia(rua)
+    if ref:
+        # Rodovia (MG-353 etc.): Nominatim confunde o ref com avenidas urbanas homônimas, então nunca
+        # geocodifica o nome da rodovia. Com km/ponte/localidade citada, tenta só a referência; sem ela
+        # (ou se não achar), pin no ponto real da geometria da rodovia dentro de JF (decisão do Marcus,
+        # 09/dez), sempre marcado como trecho aproximado. Nunca centro da cidade.
+        if referencia:
+            q = ", ".join(x for x in [referencia, bairro, "Juiz de Fora", "MG", "Brasil"] if x)
+            try:
+                pts = _nominatim(q)
+            except Exception as e:
+                print("nominatim falhou:", e)
+                pts = []
+            if pts:
+                return {"lat": pts[0][0], "lon": pts[0][1], "bairro": bairro or "Juiz de Fora", "aproximado": True,
+                        "rotulo": f" Local aproximado (trecho da {ref})."}
+        p = _rodovias().get(ref)
+        if p:
+            return {"lat": p["lat"], "lon": p["lon"], "bairro": bairro or "Juiz de Fora",
+                    "aproximado": True, "rotulo": f" Local aproximado (trecho da {ref})."}
+        print("geocodificar: rodovia sem referência e sem geometria conhecida, sem pin:", rua)
         return None
     b_norm = _norm(bairro or "")
     centro = next((b for b in _bairros() if _norm(b["nome"]) == b_norm), None)
@@ -479,6 +511,8 @@ def geocodificar_info(rua, bairro, referencia=""):
         consultas.append(([referencia, bairro], False))
     if rua:
         consultas.append(([rua, bairro], not bairro))  # sem bairro nem referência: trecho incerto
+    if rua and bairro:
+        consultas.append(([rua], True))  # bairro desconhecido atrapalha o Nominatim: tenta só a rua
     if bairro and not centro:  # bairro fora da lista fixa: geocodifica o próprio bairro (ponto aproximado, nunca inventado)
         consultas.append(([bairro], True))
     for partes, aprox in consultas:
@@ -493,6 +527,7 @@ def geocodificar_info(rua, bairro, referencia=""):
             return {"lat": pts[0][0], "lon": pts[0][1], "bairro": nome_b, "aproximado": aprox}
     # Centroide fixo do bairro só quando NENHUMA rua foi citada (o pin representa o bairro, lugar real).
     # Rua citada e não encontrada: qualquer ponto seria estimativa (regra do Marcus: só lugar real).
+    # Exceção: rodovia já retornou acima com ponto real da geometria.
     if centro and not rua:
         return {"lat": centro["lat"], "lon": centro["lon"], "bairro": centro["nome"], "aproximado": True}
     return None
