@@ -5,7 +5,7 @@ import type { Ponto } from "@/lib/pontos";
 import type { RainViewerData } from "@/lib/rainviewer";
 import { temaNatalAtivo } from "@/lib/tema";
 import { estadoNoel, noelNoMapa, POLO_NORTE } from "@/lib/papaiNoel";
-import { VIAS_INTERDITADAS, VIAS_DESDE, type ViaInterditada } from "@/lib/viasInterditadas";
+import type { ViaAoVivo } from "@/lib/viasAoVivo";
 import { countCommunityMediaView, reportMediaUrl, type ReportMedia } from "@/lib/reports";
 
 const icons = { alagamento: "🌊", interdicao: "🚧", deslizamento: "⛰", sem_luz: "💡", relato: "📍" };
@@ -15,33 +15,10 @@ const SITE = "https://chuvajf.vercel.app";
 const RADAR_LEGEND: [string, string, string?][] = [["#6cd1eb", "fraca"], ["#0091ca", "fraca a média"], ["#ffd200", "moderada"], ["#f07a00", "forte"], ["#d8212a", "muito forte"], ["#d94fc0", "extrema", "granizo possível"]];
 
 
-const VIA_LABEL: Record<ViaInterditada["status"], string> = { confirmada: "Interditada", segundo_fonte: "Interditada, segundo a fonte", evacuada: "Evacuada", atingida: "Atingida pela chuva", nova: "Nova: chuva de 29/11", tempo_real: "Constava como interditada em 06/12, segundo PJF em Alerta" };
-const VIA_COR: Record<ViaInterditada["status"], string> = { confirmada: "#8f1d1d", segundo_fonte: "#8f1d1d", evacuada: "#8a6a1f", atingida: "#6b5a2e", nova: "#b3372c", tempo_real: "#8f1d1d" };
-const fmtData = (iso: string) => iso.split("-").reverse().join("/");
-function viaPopup(v: ViaInterditada): HTMLElement {
-  const el = document.createElement("div"); el.className = "via-popup";
-  const add = (tag: string, text: string, cls?: string) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; el.append(n); return n; };
-  add("small", `${v.status === "atingida" ? "⚠️" : "🚧"} ${VIA_LABEL[v.status]}`, "via-tag");
-  add("strong", v.rua);
-  add("p", `${v.bairro} · Juiz de Fora`);
-  if (v.status !== "nova" && v.status !== "tempo_real") add("p", `Desde a chuva de fevereiro (${Math.max(1, Math.floor((Date.now() - Date.parse(VIAS_DESDE)) / 86400000))} dias).`);
-  if (v.status === "tempo_real") {
-    const atual = document.createElement("a"); atual.href = "https://alerta.pjf.mg.gov.br/vias"; atual.target = "_blank"; atual.rel = "noopener noreferrer"; atual.textContent = "Ver situação atual";
-    const link = document.createElement("p"); link.append(atual); el.append(link);
-  }
-  if (v.obs) add("p", v.obs);
-  const cite = document.createElement("p"); cite.className = "via-fonte";
-  cite.append(document.createTextNode(`Fonte: `));
-  const a = document.createElement("a"); a.href = v.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = `${v.fonte}, ${fmtData(v.data)}`; cite.append(a);
-  if (v.status === "segundo_fonte") cite.append(document.createTextNode(". Não reconfirmada depois."));
-  el.append(cite);
-  add("small", "Posição aproximada (centro da rua).", "via-aprox");
-  return el;
-}
-
-export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv }: {
+export default function RainMap({ pontos, showRadar, showVias = true, foco, onPick, selected, radarFrames, rv, viasAoVivo }: {
   radarFrames?: { time: string; url: string; bbox: number[] }[] | undefined; radarStatus?: string | undefined;
   rv?: RainViewerData | null | undefined;
+  viasAoVivo?: ViaAoVivo[] | undefined;
   pontos: Ponto[]; showRadar: boolean; showVias?: boolean | undefined; foco: Ponto | null;
   onPick?: ((lat: number, lng: number) => void) | undefined;
   selected?: { lat: number; lng: number } | null;
@@ -236,17 +213,33 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
     if (selectedLayer.current) { group.removeLayer(selectedLayer.current); selectedLayer.current = null; }
     if (selected) selectedLayer.current = L.circleMarker([selected.lat, selected.lng], { color: "#127e86", fillColor: "#127e86", fillOpacity: .3, radius: 13 }).bindTooltip("Local selecionado").addTo(group);
   }, [pontos, selected]);
-  // Ruas interditadas desde a chuva de fevereiro: pins permanentes, separados dos relatos (que somem em 5h).
+  // Ruas interditadas AO VIVO (PJF em Alerta / Waze): a camada começa desligada e mostra
+  // só o que está interditado agora, não pins fixos nossos (pedido do Marcus, 10/12/2026).
   const vias = useRef<L.LayerGroup | null>(null);
   useEffect(() => {
     const m = map.current; if (!m || !showVias) return;
     const g = L.layerGroup().addTo(m); vias.current = g;
-    VIAS_INTERDITADAS.forEach(v => {
-      const icon = L.divIcon({ className: "", html: `<div class="via-pin" style="background:${VIA_COR[v.status]}">🚧</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
-      L.marker([v.lat, v.lng], { icon, zIndexOffset: -100, title: v.rua, alt: `Via interditada: ${v.rua}` }).bindPopup(viaPopup(v), { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) }).addTo(g);
+    (viasAoVivo ?? []).forEach(v => {
+      const icon = L.divIcon({ className: "", html: `<div class="via-pin" style="background:#8f1d1d">🚧</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+      const popup = document.createElement("div"); popup.className = "via-popup";
+      const tag = document.createElement("small"); tag.className = "via-tag"; tag.textContent = "🚧 Interditada agora";
+      const rua = document.createElement("strong"); rua.textContent = v.rua;
+      const cidade = document.createElement("p"); cidade.textContent = "Juiz de Fora";
+      popup.append(tag, rua, cidade);
+      if (v.desde) {
+        const desde = document.createElement("p");
+        desde.textContent = `No Waze desde ${new Date(v.desde).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}.`;
+        popup.append(desde);
+      }
+      const fonte = document.createElement("p"); fonte.className = "via-fonte";
+      fonte.textContent = "Fonte: PJF em Alerta / Waze · atualiza a cada 5 min";
+      const aprox = document.createElement("small"); aprox.className = "via-aprox";
+      aprox.textContent = "Posição aproximada.";
+      popup.append(fonte, aprox);
+      L.marker([v.lat, v.lon], { icon, zIndexOffset: -100, title: v.rua, alt: `Via interditada agora: ${v.rua}` }).bindPopup(popup, { maxWidth: Math.min(250, window.innerWidth - 56), keepInView: true, autoPanPadding: L.point(28, 90) }).addTo(g);
     });
     return () => { g.remove(); vias.current = null; };
-  }, [showVias]);
+  }, [showVias, viasAoVivo]);
   useEffect(() => {
     const m = map.current; if (!m || !onPick) return;
     const click = (e: L.LeafletMouseEvent) => onPick(e.latlng.lat, e.latlng.lng);
@@ -310,5 +303,5 @@ export default function RainMap({ pontos, showRadar, showVias = true, foco, onPi
   const ageMin = currentTime ? Math.max(0, Math.round((now - currentTime) / 60000)) : null;
   const currentForecast = source === "rainviewer" && current ? Boolean((current as { forecast?: boolean }).forecast) : false;
   const hasForecast = source === "rainviewer" && !!rvFrames?.some(f => f.forecast);
-  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && mostrarFaixaNoel && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : "AO VIVO"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
+  return <div className="rain-map-layout"><div className="rain-map-canvas"><div ref={el} style={{ height: "100%" }}/>{natal && mostrarFaixaNoel && noelTexto && <div className="noel-faixa" role="status">{noelTexto}</div>}{natal && <button className="noel-botao" onClick={irAoNoel} aria-label="Ver onde está o Papai Noel" title="Onde está o Papai Noel?" dangerouslySetInnerHTML={{ __html: NOEL_SVG(34) }}/>}<div className="map-views"><button onClick={() => map.current?.setView([-21.7642, -43.3503], 9)}>Região / chuva</button><button onClick={() => map.current?.setView([-21.7642, -43.3503], 13)}>Ruas de JF</button></div>{basemapError && <div className="radar-status" role="status">Mapa de fundo indisponível. Consulte a lista de relatos ao lado.</div>}</div>{showRadar && source === "rainviewer" && <div className="radar-legend" role="group" aria-label="Legenda de intensidade do radar"><div className="radar-legend-head"><b>Intensidade da chuva</b><span>do mais fraco ao mais forte</span></div><div className="radar-legend-bar" aria-hidden="true">{RADAR_LEGEND.map(([c]) => <i key={c} style={{ background: c }}/>)}</div><ul className="radar-legend-items">{RADAR_LEGEND.map(([c, t, d]) => <li key={t}><i style={{ background: c }} aria-hidden="true"/><span><b>{t}</b>{d && <small>{d}</small>}</span></li>)}</ul><p className="radar-legend-note">Cores aproximadas, escala do RainViewer. O mapa mostra eco de chuva, não milímetros.</p></div>}{showRadar && <div className="radar-caption-outside" role="status">{radarError || !source ? <p className="rc-note">Radar recente indisponível. Mapa vazio não indica ausência de chuva.</p> : currentTime !== null ? <><div className="rc-top"><span className={playing ? "rc-badge rc-anim" : "rc-badge rc-live"}><i/>{playing ? "ANIMAÇÃO" : ageMin !== null && ageMin >= 1 ? `HÁ ${ageMin} MIN` : "AGORA"}</span><span className="rc-src">{source === "rainviewer" ? "RainViewer · mosaico de radares" : "INPE / Pico do Couto"}</span></div><div className="rc-time"><b>{new Date(currentTime).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}</b>{playing ? <small>quadro {index + 1}/{frameCount} · {currentForecast ? `previsão daqui a ${Math.max(0, Math.round((currentTime - now) / 60000))} min` : `há ${ageMin} min`}</small> : <small>há {ageMin} min · atualiza a cada ~10 min</small>}</div><button className="rc-play" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Voltar ao quadro mais recente" : hasForecast ? "Animar histórico e previsão do radar" : "Animar histórico de chuva observada"}>{playing ? "■ Voltar ao quadro mais recente" : hasForecast ? "▶ Animar últimas 2h e previsão (~30 min)" : "▶ Animar últimas 2h"}</button>{!playing && <p className="rc-note">O radar mede a chuva do alto e a imagem chega com alguns minutos de atraso.</p>}</> : <p className="rc-note">Consultando radar passado…</p>}</div>}</div>;
 }
