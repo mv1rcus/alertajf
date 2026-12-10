@@ -1,0 +1,45 @@
+name: Vias interditadas ao vivo (JF)
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vias-ao-vivo
+  cancel-in-progress: true
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # Código (script) vem de main; os dados vivem na branch "dados",
+      # fora de main, para que cada atualização não vire deploy na Vercel.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          ref: dados
+          path: dados
+      - name: Coleta
+        run: |
+          cp dados/vias-ao-vivo.json public/vias-ao-vivo.json || true
+          python3 scripts/vias_ao_vivo.py
+      - name: Publica na branch dados (1 commit só, histórico não cresce)
+        run: |
+          if ! cmp -s public/vias-ao-vivo.json dados/vias-ao-vivo.json; then
+            cp public/vias-ao-vivo.json dados/vias-ao-vivo.json
+            cd dados
+            git config user.name "mv1rcus"
+            git config user.email "68456420+mv1rcus@users.noreply.github.com"
+            git checkout --orphan nova
+            git add -A
+            git commit -m "dados: vias interditadas ao vivo JF"
+            for tentativa in 1 2 3; do
+              if git push --force origin nova:dados; then exit 0; fi
+              sleep 2
+            done
+            echo "Falha ao publicar; dados anteriores preservados."
+            exit 1
+          fi
