@@ -46,7 +46,11 @@ export async function buscarViasAoVivo(): Promise<RespostaVias> {
   // 2) Espelho nosso (branch dados), atraso de até ~10 min.
   const r = await fetch(`${URL_ESPELHO}?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout(12000), cache: "no-store" });
   if (!r.ok) throw new Error(`Vias ao vivo ${r.status}`);
-  const d = (await r.json()) as { vias?: unknown[]; fonte_atualizada_em?: unknown };
+  const d = (await r.json()) as { vias?: unknown[]; consultado_em?: unknown };
+  const consultadoEm = typeof d?.consultado_em === "string" ? d.consultado_em : null;
+  // Espelho parado há mais de 2h não vale: via já liberada não pode virar pin fantasma.
+  const ts = consultadoEm ? Date.parse(consultadoEm) : NaN;
+  if (Number.isNaN(ts) || Date.now() - ts > 2 * 3600 * 1000) throw new Error("Espelho de vias desatualizado");
   const vias = (Array.isArray(d?.vias) ? d.vias : []).filter(viaValida);
-  return { vias, diretoDaPjf: false, atualizadoEm: typeof d?.fonte_atualizada_em === "string" ? d.fonte_atualizada_em : null };
+  return { vias, diretoDaPjf: false, atualizadoEm: consultadoEm };
 }

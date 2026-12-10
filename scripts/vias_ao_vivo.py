@@ -42,13 +42,9 @@ def principal():
         vistos.add(vid)
         pub = a.get("pubMillis")
         vias.append({"id": vid, "rua": rua, "lat": lat, "lon": lon, "desde": pub if isinstance(pub, int) else None})
-    if os.path.exists(SAIDA):
-        try:
-            if json.load(open(SAIDA, encoding="utf-8")).get("vias") == vias:
-                return  # mesma lista, não reescreve (evita commit vazio)
-        except Exception:
-            pass
-    saida = {"vias": vias, "fonte": "PJF em Alerta / Waze", "fonte_atualizada_em": datetime.now(timezone.utc).isoformat()}
+    # Sempre grava com consultado_em fresco: o site recusa espelho parado há mais de 2h,
+    # então a data precisa avançar mesmo quando a lista de vias não muda.
+    saida = {"vias": vias, "fonte": "PJF em Alerta / Waze", "consultado_em": datetime.now(timezone.utc).isoformat()}
     with open(SAIDA, "w", encoding="utf-8") as f:
         f.write(json.dumps(saida, ensure_ascii=False, indent=1) + "\n")
 
