@@ -28,18 +28,22 @@ jobs:
           python3 scripts/defesa_civil.py
       - name: Publica na branch dados (1 commit só, histórico não cresce)
         run: |
-          if ! cmp -s public/defesa-civil.json dados/defesa-civil.json; then
-            cp public/defesa-civil.json dados/defesa-civil.json
-            cd dados
-            git config user.name "mv1rcus"
-            git config user.email "68456420+mv1rcus@users.noreply.github.com"
-            git checkout --orphan nova
-            git add -A
-            git commit -m "dados: alerta Defesa Civil JF"
-            for tentativa in 1 2 3; do
-              if git push --force origin nova:dados; then exit 0; fi
-              sleep 2
-            done
-            echo "Falha ao publicar; dados anteriores preservados."
-            exit 1
+          cd dados
+          git config user.name "mv1rcus"
+          git config user.email "68456420+mv1rcus@users.noreply.github.com"
+          git fetch origin dados
+          git reset -q --hard origin/dados
+          cp ../public/defesa-civil.json defesa-civil.json
+          if git diff --quiet defesa-civil.json; then
+            echo "Sem mudança."
+            exit 0
           fi
+          git checkout --orphan nova
+          git add -A
+          git commit -m "dados: alerta Defesa Civil JF"
+          for tentativa in 1 2 3; do
+            if git push --force origin nova:dados; then exit 0; fi
+            sleep 2
+          done
+          echo "Falha ao publicar; dados anteriores preservados."
+          exit 1
