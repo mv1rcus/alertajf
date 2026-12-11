@@ -247,7 +247,11 @@ function Index() {
     try {
       const id = requestId || crypto.randomUUID(); setRequestId(id);
       let media: ReportMedia[] = [];
-      if (mediaFile) { setSubmission("Enviando foto ou vídeo…"); media = [await uploadReportMedia(mediaFile, id)]; }
+      if (mediaFile) {
+        media = [await uploadReportMedia(mediaFile, id,
+          () => setSubmission("Reduzindo o tamanho do vídeo…"),
+          () => setSubmission("Enviando foto ou vídeo…"))];
+      }
       await submitCommunityReport({ request_id: id, street: fd.get("street"), neighborhood: fd.get("neighborhood"), kind: fd.get("kind"), description: fd.get("description"), observed_at: observed.toISOString(), ...location, website: fd.get("website"), media });
       setSubmission("Relato publicado como relato da comunidade, não verificado. Não é um chamado de emergência."); form.reset(); setLocation(null); setRequestId(""); setMediaFile(null); setRefresh(r => r + 1);
     } catch (error) { setSubmission(error instanceof Error ? error.message : "Envio não confirmado. Atualize a lista antes de tentar novamente."); }

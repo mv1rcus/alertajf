@@ -2,11 +2,13 @@
 import datetime as dt, json, os, re, subprocess, sys, tempfile
 import common as c
 
-TETO = 7 * 1024 * 1024  # mesmo teto de vídeo do formulário do site
+TETO = 7 * 1024 * 1024  # teto anterior, mantido como reserva
+ALVO = 3 * 1024 * 1024
+DURACAO_MAX = 60
 
 
-def sh(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+def sh(cmd, timeout=300):
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
 
 def baixar_ig(item, destino):
@@ -21,11 +23,38 @@ def baixar_ig(item, destino):
     return r.returncode == 0 and os.path.exists(destino)
 
 
+def converter_leve(origem, destino):
+    """Tenta MP4 de até 3 MiB sem mudar o limite de 60 s já usado pelo robô."""
+    meta = sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", origem], timeout=10)
+    try:
+        duracao = min(float(json.loads(meta.stdout)["format"]["duration"]), DURACAO_MAX)
+        if not 0 < duracao <= DURACAO_MAX:
+            return False
+    except (KeyError, TypeError, ValueError):
+        return False
+    # Reserva espaço para o áudio, o índice MP4 e desvios no bitrate.
+    bitrate = min(1000, int(0.85 * ALVO * 8 / duracao / 1000) - 64)
+    if bitrate < 170:
+        return False
+    filtro = "scale='min(720,iw)':-2"  # mantém as dimensões usadas antes
+    r = sh(["ffmpeg", "-y", "-loglevel", "error", "-i", origem, "-vf", filtro,
+            "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p", "-preset", "veryfast",
+            "-crf", "28", "-maxrate", f"{bitrate}k", "-bufsize", f"{bitrate}k",
+            "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", "-t", str(DURACAO_MAX), destino], timeout=30)
+    return r.returncode == 0 and 0 < os.path.getsize(destino) <= ALVO and codec_ok(destino)
+
+
 def converter(origem, destino):
+    try:
+        if converter_leve(origem, destino):
+            return True
+    except (OSError, subprocess.TimeoutExpired):
+        pass  # Compressão adicional nunca é requisito para publicar.
+    # Caminho anterior, se o arquivo não puder ser compactado mais.
     # H.264 (perfil main, yuv420p) + AAC, moov no começo, máx. 720p, tamanho dentro do teto
     for crf in (26, 30, 34):
         r = sh(["ffmpeg", "-y", "-loglevel", "error", "-i", origem, "-vf", "scale='min(720,iw)':-2", "-c:v", "libx264", "-profile:v", "main",
-                "-pix_fmt", "yuv420p", "-crf", str(crf), "-preset", "veryfast", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-t", "60", destino])
+                "-pix_fmt", "yuv420p", "-crf", str(crf), "-preset", "veryfast", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-t", str(DURACAO_MAX), destino])
         if r.returncode == 0 and os.path.getsize(destino) <= TETO:
             return True
     return False
