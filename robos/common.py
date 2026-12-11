@@ -171,29 +171,57 @@ def chuva_confirmada():
         return False
 
 
-def esta_chovendo():
-    """Acorda os robôs se choveu em JF na última hora OU se há chuva prevista na próxima hora.
-    Fonte: Open-Meteo (grátis, sem chave). Sem chuva nem previsão, os robôs dormem."""
+LIMIAR_PREVISAO_MM = 0.2
+
+
+def sinal_portao(*, consultar_previsao=False):
+    """Retorna (varredura_aberta, mm_previstos_na_proxima_hora_ou_None)."""
     if os.environ.get("FORCAR_VARREDURA") == "1":
-        return True
+        return True, None  # teste não é sinal meteorológico
     mm_cem = _cemaden_acc1h_jf()
-    if mm_cem is not None and mm_cem >= 0.2:
+    cemaden_abre = mm_cem is not None and mm_cem >= 0.2
+    if cemaden_abre:
         print(f"chuva confirmada por estação Cemaden: {mm_cem:.2f} mm na última hora")
-        return True
+        if not consultar_previsao:
+            return True, None
     u = ("https://api.open-meteo.com/v1/forecast?latitude=-21.7642&longitude=-43.3503"
          "&minutely_15=precipitation,precipitation_probability&past_minutely_15=4&forecast_minutely_15=4&timezone=UTC")
     try:
-        d = http("GET", u)["minutely_15"]
-        mm = [x or 0 for x in d["precipitation"]]
+        # Só a consulta extra (quando Cemaden já abriu o portão) tem prazo menor.
+        opcoes = {"timeout": 7, "tentativas": 2} if cemaden_abre else {}
+        d = http("GET", u, **opcoes)["minutely_15"]
+        bruto = d["precipitation"]
+        mm = [x or 0 for x in bruto]
         passado, futuro = sum(mm[:4]), sum(mm[4:])
         print(f"chuva na última hora: {passado:.1f} mm | previsão próxima 1h: {futuro:.1f} mm")
-        if passado >= 0.3:
-            return True  # chuva confirmada: varredura contínua (o disparo externo vem a cada 10 min)
-        # só previsão: acorda a cada disparo externo (10 em 10 min, o mesmo ritmo do radar ao vivo)
-        return futuro >= 0.2
+        # Uma previsão faltante pode abrir a varredura, mas nunca quer dizer 'vai chover' ou 'está seco'.
+        janela = bruto[4:]
+        horarios = d.get("time")
+        horarios = horarios[4:] if isinstance(horarios, list) else []
+        inicio_valido = False
+        try:
+            if len(horarios) == 4:
+                inicio = dt.datetime.fromisoformat(horarios[0]).replace(tzinfo=dt.timezone.utc)
+                inicio_valido = (
+                    dt.timedelta(minutes=-15) < inicio - agora() <= dt.timedelta(minutes=15)
+                    and all(dt.datetime.fromisoformat(horario).replace(tzinfo=dt.timezone.utc)
+                            == inicio + dt.timedelta(minutes=15 * i)
+                            for i, horario in enumerate(horarios))
+                )
+        except (ValueError, TypeError):
+            pass  # rótulos inválidos não mudam a decisão da varredura
+        previsao = (futuro if inicio_valido and len(janela) == 4
+                    and all(type(x) in (int, float) and 0 <= x < float("inf") for x in janela)
+                    else None)
+        return cemaden_abre or passado >= 0.3 or futuro >= LIMIAR_PREVISAO_MM, previsao
     except Exception as e:
         print("portão de chuva falhou, seguindo por segurança:", e)
-        return True
+        return True, None
+
+
+def esta_chovendo():
+    """Acorda a varredura se choveu em JF na última hora ou há previsão para a próxima."""
+    return sinal_portao()[0]
 
 
 def portao_aberto():
