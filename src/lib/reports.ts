@@ -70,19 +70,41 @@ export async function withdrawCommunityReport(reportId: string) {
 const mediaExt: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heic', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
 export const mediaMaxBytes = 8 * 1024 * 1024;
 export const videoMaxBytes = 7 * 1024 * 1024;
+const videoTargetBytes = 3 * 1024 * 1024;
+const preparedVideos = new WeakMap<File, Promise<File>>();
+
+function prepareReportVideo(file: File, onPreparing?: () => void): Promise<File> {
+  const previous = preparedVideos.get(file);
+  if (previous) return previous;
+  onPreparing?.();
+  const limit = new AbortController();
+  let timer: ReturnType<typeof setTimeout>;
+  const fallback = new Promise<File>(resolve => {
+    timer = setTimeout(() => { limit.abort(); resolve(file); }, 15_000);
+  });
+  const attempt = import('./report-video')
+    .then(({compactReportVideo}) => compactReportVideo(file, videoTargetBytes, limit.signal))
+    .catch(() => file);
+  const prepared = Promise.race([attempt, fallback]).finally(() => clearTimeout(timer));
+  preparedVideos.set(file, prepared);
+  return prepared;
+}
 export function reportMediaUrl(path: string) {
   return `${projectUrl}/storage/v1/object/public/relatos-midia/${path}`;
 }
-export async function uploadReportMedia(file: File, requestId: string): Promise<ReportMedia> {
-  const ext = mediaExt[file.type];
-  if (!ext) throw new ReportError('Formato não aceito. Envie foto (JPG, PNG, WebP ou HEIC) ou vídeo (MP4, MOV ou WebM).');
+export async function uploadReportMedia(file: File, requestId: string, onPreparing?: () => void, onUploading?: () => void): Promise<ReportMedia> {
+  if (!mediaExt[file.type]) throw new ReportError('Formato não aceito. Envie foto (JPG, PNG, WebP ou HEIC) ou vídeo (MP4, MOV ou WebM).');
   const isVideo = file.type.startsWith('video/');
   if (isVideo && file.size > videoMaxBytes) throw new ReportError('O vídeo passa de 7 MB. Envie um vídeo mais curto ou uma foto.');
   if (!isVideo && file.size > mediaMaxBytes) throw new ReportError('A foto passa de 8 MB. Envie uma imagem menor.');
+  const upload = isVideo && file.size > videoTargetBytes && typeof VideoEncoder !== "undefined"
+    ? await prepareReportVideo(file, onPreparing)
+    : file;
+  onUploading?.();
   const token = await session();
-  const path = `r/${requestId}-1.${ext}`;
+  const path = `r/${requestId}-1.${mediaExt[upload.type]}`;
   let r: Response;
-  try { r = await fetch(`${projectUrl}/storage/v1/object/relatos-midia/${path}`, { method: 'POST', headers: { apikey: publishableKey, Authorization: `Bearer ${token}`, 'Content-Type': file.type, 'x-upsert': 'true' }, body: file, signal: AbortSignal.timeout(60000) }); }
+  try { r = await fetch(`${projectUrl}/storage/v1/object/relatos-midia/${path}`, { method: 'POST', headers: { apikey: publishableKey, Authorization: `Bearer ${token}`, 'Content-Type': upload.type, 'x-upsert': 'true' }, body: upload, signal: AbortSignal.timeout(60000) }); }
   catch { throw new ReportError('Não foi possível confirmar o envio da foto ou vídeo. Verifique sua conexão e tente de novo.'); }
   if (!r.ok) throw new ReportError('O envio da foto ou vídeo falhou. Tente de novo ou publique o relato sem anexo.');
   return { path, kind: isVideo ? 'video' : 'image' };
