@@ -1,0 +1,24 @@
+{
+  "fonte": "Defesa Civil Alerta (IDAP/MIDR)",
+  "fonte_atualizada_em": "2026-12-12T11:47:08Z",
+  "alertas": [
+    {
+      "id": "203328/2026",
+      "evento": "DESLIZAMENTOS",
+      "texto": "ALERTA DE RISCO GEOLÓGICO: Risco Moderado de Deslizamentos. Atente-se a locais de encostas, quedas de muros e desabamentos.",
+      "emitido": "2026-12-12T06:43:31-03:00",
+      "expira": "2026-12-13T10:40:00-03:00",
+      "severidade": "Moderate",
+      "origem": "Defesa Civil Estadual de Minas Gerais"
+    },
+    {
+      "id": "203098/2026",
+      "evento": "DESLIZAMENTOS",
+      "texto": "Risco Moderado de Deslizamentos. Atente-se a locais de encostas, quedas de muros e desabamentos.",
+      "emitido": "2026-12-11T09:44:16-03:00",
+      "expira": "2026-12-12T12:00:00-03:00",
+      "severidade": "Moderate",
+      "origem": "Defesa Civil Estadual de Minas Gerais"
+    }
+  ]
+}
